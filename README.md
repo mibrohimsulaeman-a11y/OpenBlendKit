@@ -1,0 +1,102 @@
+# OpenBlendKit
+
+OpenBlendKit is an open-source Blender production toolkit and automation layer
+with optional MCP support.
+
+It is designed around recipe-based Blender workflows, reliable `bpy` operation
+execution, operation manifests, and controlled human/script/agent invocation.
+It is not a `bpy` replacement, not a raw Python executor, not an asset
+marketplace, and not a clone of paid Blender add-ons.
+
+## Status
+
+Founder R&D active candidate. This repository is an initial scaffold for the
+runtime, recipe, safety, documentation, and test shape. It is not an official
+Vastar.ai product.
+
+## Product thesis
+
+OpenBlendKit makes Blender workflows:
+
+- installable as a Blender add-on
+- scriptable through a Python API
+- callable through optional MCP tools
+- inspectable through manifests and captures
+- safer than public raw `bpy` eval/exec surfaces
+- extendable through recipes and adapters
+
+The same recipe should eventually be usable by a human, a script, a Blender
+operator wrapper, and an MCP client without exposing arbitrary Python execution
+as the public default.
+
+## Initial focus
+
+The first canonical workflow target is a hard-surface sci-fi crate/control-panel
+demo from a clean Blender scene:
+
+1. inspect scene
+2. apply native hard-surface recipes
+3. capture viewport before/after
+4. write operation manifest
+5. optionally invoke the same recipe through MCP
+6. support rollback/commit where feasible
+7. set up final render preview
+
+The current first recipe is a safe scaffold:
+`hard_surface.panel_cut.v1`.
+
+## Non-goals
+
+- Do not fork Blender.
+- Do not replace `bpy`.
+- Do not expose unrestricted Python execution as a public default.
+- Do not clone paid add-on code, branding, or internals.
+- Do not make MCP mandatory.
+- Do not build a large UI before the API/recipe engine works.
+- Do not mutate Blender data from background threads or other non-main-thread
+  execution paths.
+
+## Naming note
+
+OpenBlendKit is close in naming shape to BlenderKit, an established Blender
+asset-library/add-on brand. This project is not an asset marketplace and is not
+a BlenderKit derivative. Public positioning should consistently describe it as
+an open-source Blender workflow automation toolkit.
+
+## Repository layout
+
+```text
+openblendkit/
+  addon/       Blender add-on preferences/runtime hooks
+  core/        checked operations, context, safety, manifest primitives
+  recipes/     reusable workflow recipes
+  mcp/         optional MCP tool surface
+  adapters/    optional third-party add-on adapter SDK
+
+docs/          product spec, architecture, execution strategy
+scripts/       local packaging/development scripts
+tests/         non-Blender unit tests where possible
+```
+
+## Development
+
+Run the lightweight test suite without Blender:
+
+```bash
+python3 -m pytest -q
+```
+
+Package the current add-on scaffold:
+
+```bash
+python3 scripts/package_addon.py
+```
+
+The package is intentionally importable outside Blender so CI can validate core
+manifest, safety, registry, and MCP-surface behavior before Blender integration
+tests exist.
+
+## License
+
+GPL-3.0-or-later. The `LICENSE` file contains the full GPLv3 license text; the
+project metadata uses the SPDX expression `GPL-3.0-or-later`.

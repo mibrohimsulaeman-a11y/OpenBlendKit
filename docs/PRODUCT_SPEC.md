@@ -1,0 +1,64 @@
+# OpenBlendKit Product Spec
+
+OpenBlendKit is an open-source Blender production toolkit and automation layer
+with optional MCP support.
+
+## Boundary
+
+OpenBlendKit is a personal Founder R&D candidate related to Blender MCP. It is
+not an official Vastar.ai product unless explicitly reclassified later.
+
+It must not be positioned as a Blender fork, a `bpy` replacement, a raw Python
+executor, an MCP-only demo, an asset marketplace, a BlenderKit derivative, or a
+free clone of paid Blender add-ons.
+
+## One-sentence spec
+
+OpenBlendKit provides recipe-based hard-surface and scene workflows, reliable
+`bpy` operation execution, operation manifests, human-action recording later,
+and optional MCP tools so the same workflow can be used by humans, scripts, and
+AI agents without public raw `bpy` execution.
+
+## Product pillars
+
+1. **Open-source workflow toolkit** — compete through transparency,
+   extensibility, and recipe ecosystems rather than cloning paid add-ons.
+2. **API-first, UI-light** — installable as a Blender add-on but primarily
+   operated through Python API and optional MCP tools.
+3. **Safe operation model** — no public raw `bpy` eval/exec by default; expose
+   controlled operations and recipes.
+4. **Recipe-based production workflows** — start with hard-surface modeling and
+   scene setup.
+5. **Observable execution** — manifests, captures, structured errors, and
+   replay/debug artifacts.
+6. **Human/script/agent symmetry** — the same recipe can be invoked manually,
+   from Python, and from MCP.
+
+## Initial canonical demo
+
+Generate and refine a hard-surface sci-fi crate/control panel from a clean
+Blender scene.
+
+The demo should show native recipe execution, no paid add-on dependency,
+viewport capture before/after, operation manifest, optional MCP invocation,
+rollback/commit behavior, and final render setup.
+
+## Current initial implementation target
+
+The initial commit establishes:
+
+- importable Python package and Blender add-on entrypoints
+- minimal add-on preferences/status configuration
+- checked `bpy.ops` runner with structured results
+- context override helper for Blender UI operators
+- strict safety policy primitives
+- JSON-safe operation manifests
+- recipe registry and `hard_surface.panel_cut.v1` scaffold
+- optional MCP tool surface that excludes raw execution tools
+- non-Blender tests for manifest, safety, registry, MCP, and import behavior
+
+## License decision
+
+The current license decision is GPL-3.0-or-later. This is compatible with the
+project's Blender add-on direction and is encoded in `pyproject.toml` and the
+full `LICENSE` text.
