@@ -43,19 +43,23 @@ The demo should show native recipe execution, no paid add-on dependency,
 viewport capture before/after, operation manifest, optional MCP invocation,
 rollback/commit behavior, and final render setup.
 
-## Current initial implementation target
+## Current implementation target
 
-The initial commit establishes:
+The current implementation includes:
 
+- `hard_surface.panel_cut.v1` scaffold/no-mutation manifest recipe
+- `hard_surface.control_panel_tile.v1` first native Blender runtime demo recipe
 - importable Python package and Blender add-on entrypoints
 - minimal add-on preferences/status configuration
 - checked `bpy.ops` runner with structured results
-- context override helper for Blender UI operators
+- guarded Blender runtime helpers for native data API primitives
 - strict safety policy primitives
-- JSON-safe operation manifests
-- recipe registry and `hard_surface.panel_cut.v1` scaffold
+- JSON-safe operation manifests with collections, created objects, metadata, and
+  rollback hints
 - optional MCP tool surface that excludes raw execution tools
-- non-Blender tests for manifest, safety, registry, MCP, and import behavior
+- non-Blender tests for manifest, safety, registry, MCP, import behavior, and
+  recipe dry-runs
+- headless Blender smoke script for the control-panel tile demo
 
 ## License decision
 

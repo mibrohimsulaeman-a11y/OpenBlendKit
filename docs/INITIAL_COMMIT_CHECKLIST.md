@@ -8,7 +8,8 @@
 - [x] Core manifest, safety, context, and operation runner scaffolds exist.
 - [x] Recipe registry exists.
 - [x] `hard_surface.panel_cut.v1` scaffold exists.
+- [x] `hard_surface.control_panel_tile.v1` Blender runtime demo exists.
 - [x] Optional MCP surface excludes raw Python execution.
 - [x] Lightweight non-Blender tests pass.
-- [ ] Blender runtime smoke test.
+- [x] Blender runtime smoke test verified in local environment.
 - [ ] GitHub push.

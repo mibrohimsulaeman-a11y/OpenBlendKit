@@ -2,52 +2,60 @@
 
 ## Phase 0 — Product and architecture validation
 
-- Confirm public naming clearance for OpenBlendKit.
-- Use GPL-3.0-or-later unless a later legal review changes the decision.
-- Define recipe schema and manifest schema.
-- Define safety policy and path boundary behavior.
-- Select Blender version matrix.
+- [x] Confirm public working-name boundary for OpenBlendKit.
+- [x] Use GPL-3.0-or-later unless a later legal review changes the decision.
+- [x] Define initial recipe registry shape.
+- [x] Define initial manifest shape.
+- [x] Define safety policy and path boundary behavior.
+- [ ] Select Blender version matrix.
 
 ## Phase 1 — Core runtime
 
-- Add installable Blender add-on skeleton.
-- Add importable Python package.
-- Implement checked operation runner.
-- Implement context resolver diagnostics.
-- Implement operation manifests.
-- Add scene inspect and viewport capture.
+- [x] Add installable Blender add-on skeleton.
+- [x] Add importable Python package.
+- [x] Implement checked operation runner.
+- [x] Implement guarded Blender runtime helpers.
+- [x] Implement operation manifests.
+- [ ] Add scene inspect and viewport capture.
 
 ## Phase 2 — Native hard-surface recipes
 
-- Boolean cut/slice/inset.
-- Bevel/sharpen/weighted normal.
-- Panel line recipe.
-- Vent pattern recipe.
-- Bolt/greeble recipe.
-- Sci-fi crate/control panel demo.
+- [x] First native hard-surface demo recipe:
+  `hard_surface.control_panel_tile.v1`.
+- [x] Headless Blender smoke script for the first demo.
+- [ ] Boolean cut/slice/inset.
+- [ ] Bevel/sharpen/weighted normal recipes.
+- [ ] Panel line recipe.
+- [ ] Vent pattern recipe.
+- [ ] Bolt/greeble recipe.
+- [ ] Viewport/render capture.
+- [ ] Rollback command.
+- [ ] MCP invocation of same recipe.
 
 ## Phase 3 — Optional MCP bridge
 
-- Controlled tool allowlist.
-- Session token.
-- Apply recipe through MCP.
-- Capture/validate/rollback/job result.
+- [x] Controlled tool allowlist scaffold.
+- [ ] Session token.
+- [ ] Apply recipe through MCP.
+- [ ] Capture/validate/rollback/job result.
 
 ## Phase 4 — Human action recorder
 
-- Record selected operator/context/parameter sequences.
-- Export recipe candidates.
-- Replay recipe.
+- [ ] Record selected operator/context/parameter sequences.
+- [ ] Export recipe candidates.
+- [ ] Replay recipe.
 
-## Initial commit acceptance criteria
+## M1 acceptance
 
-- README and docs describe OpenBlendKit as a workflow automation toolkit, not an
-  official Vastar.ai product and not a BlenderKit derivative.
-- License placeholder is resolved to GPL-3.0-or-later.
-- Package imports outside Blender.
-- Add-on `register()` and `unregister()` are safe outside Blender.
-- MCP capability surface has no raw execution tools.
-- Lightweight non-Blender tests pass.
+- [x] README and docs describe OpenBlendKit as a workflow automation toolkit,
+  not an official Vastar.ai product and not a BlenderKit derivative.
+- [x] License placeholder is resolved to GPL-3.0-or-later.
+- [x] Package imports outside Blender.
+- [x] Add-on `register()` and `unregister()` are safe outside Blender.
+- [x] MCP capability surface has no raw execution tools.
+- [x] First visible Blender-native demo recipe exists.
+- [x] Lightweight non-Blender tests pass.
+- [x] Blender runtime smoke test verified in local environment.
 
 ## Patch discipline
 

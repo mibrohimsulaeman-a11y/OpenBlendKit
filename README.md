@@ -42,8 +42,36 @@ demo from a clean Blender scene:
 6. support rollback/commit where feasible
 7. set up final render preview
 
-The current first recipe is a safe scaffold:
-`hard_surface.panel_cut.v1`.
+Current recipes:
+
+- `hard_surface.panel_cut.v1` — scaffold/no-mutation manifest recipe.
+- `hard_surface.control_panel_tile.v1` — first native Blender runtime demo using
+  deterministic primitives, bevels, weighted normals, materials, camera, light,
+  and manifest output.
+
+## First Blender runtime demo
+
+Run the headless smoke test inside Blender:
+
+```bash
+blender --background --factory-startup --python tests/blender_smoke/control_panel_tile_smoke.py
+```
+
+Generate reproducible demo outputs:
+
+```bash
+blender --background --factory-startup --python scripts/run_control_panel_demo.py
+```
+
+The demo creates a native Blender hard-surface control panel tile using
+OpenBlendKit recipes. It does not require MCP, paid add-ons, or raw Python
+execution tools. The generated files are written under:
+
+```text
+demo_outputs/control_panel_tile/
+  control_panel_tile.blend
+  manifest.json
+```
 
 ## Non-goals
 
@@ -75,7 +103,7 @@ openblendkit/
 
 docs/          product spec, architecture, execution strategy
 scripts/       local packaging/development scripts
-tests/         non-Blender unit tests where possible
+tests/         non-Blender unit tests and Blender smoke scripts
 ```
 
 ## Development

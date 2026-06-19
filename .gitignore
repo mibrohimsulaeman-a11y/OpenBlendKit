@@ -20,6 +20,7 @@ build/
 *.blend.gz
 mcp-artifacts/
 openblendkit-artifacts/
+demo_outputs/
 
 # OS/editor
 .DS_Store

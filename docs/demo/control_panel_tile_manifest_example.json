@@ -1,0 +1,27 @@
+{
+  "operation": "hard_surface.control_panel_tile.v1",
+  "status": "completed",
+  "inputs": {
+    "width": 4.0,
+    "height": 2.5,
+    "depth": 0.18,
+    "vent_count": 6,
+    "bolt_count": 8,
+    "collection_name": "OpenBlendKit_ControlPanelTile",
+    "dry_run": false
+  },
+  "collections": [
+    "OpenBlendKit_ControlPanelTile"
+  ],
+  "created_objects": [
+    "OBK_panel_base",
+    "OBK_panel_top_inset",
+    "OBK_panel_bottom_inset",
+    "OBK_vent_slat_01",
+    "OBK_bolt_01"
+  ],
+  "rollback_hint": {
+    "strategy": "delete_collection",
+    "collection": "OpenBlendKit_ControlPanelTile"
+  }
+}
