@@ -2,20 +2,28 @@
 
 MCP is optional. OpenBlendKit must work without MCP.
 
-## Allowed tool shape
+## Supported tools
+
+These tools are callable in-process today:
 
 - `runtime_info`
-- `project_info`
 - `list_capabilities`
-- `inspect_scene`
-- `capture_viewport`
 - `apply_recipe`
 - `validate_scene`
 - `rollback_operation`
+- `job_result`
+
+## Planned tools
+
+These names are reserved for the controlled tool contract, but are not exposed
+as supported callables yet:
+
+- `project_info`
+- `inspect_scene`
+- `capture_viewport`
 - `commit_operation`
 - `render_preview`
 - `job_status`
-- `job_result`
 
 ## Not allowed by default
 
@@ -38,9 +46,11 @@ The Python MCP surface reports:
 ## M3A in-process contract
 
 Current MCP-style tools are plain Python functions in `openblendkit.mcp.tools`.
-They are not a server process yet. `apply_recipe()` and `rollback_operation()`
-return JSON-safe `OperationManifest.to_dict()` payloads, and `validate_scene()`
-returns a JSON-safe validation dictionary.
+They are not a server process yet. `list_capabilities()` separates
+`supported_tools`, `planned_tools`, and `banned_tools` so the surface does not
+overclaim planned functions as callable. `apply_recipe()` and
+`rollback_operation()` return JSON-safe `OperationManifest.to_dict()` payloads,
+and `validate_scene()` returns a JSON-safe validation dictionary.
 
 ## Rule
 

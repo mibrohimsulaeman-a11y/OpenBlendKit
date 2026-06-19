@@ -16,21 +16,27 @@ from openblendkit.core.manifest import OperationManifest
 from openblendkit.core.rollback import rollback_manifest
 from openblendkit.recipes.registry import RecipeRegistry
 
-CONTROLLED_TOOL_NAMES = [
+SUPPORTED_TOOL_NAMES = [
     "runtime_info",
-    "project_info",
     "list_capabilities",
-    "inspect_scene",
-    "capture_viewport",
     "apply_recipe",
     "validate_scene",
     "rollback_operation",
-    "commit_operation",
-    "render_preview",
-    "job_status",
     "job_result",
 ]
 
+PLANNED_TOOL_NAMES = [
+    "project_info",
+    "inspect_scene",
+    "capture_viewport",
+    "commit_operation",
+    "render_preview",
+    "job_status",
+]
+
+# Backward-compatible aggregate for safety checks only. Public capability output
+# must distinguish supported tools from planned tools.
+CONTROLLED_TOOL_NAMES = SUPPORTED_TOOL_NAMES + PLANNED_TOOL_NAMES
 BANNED_PUBLIC_TOOL_NAMES = {
     "execute_python",
     "eval_bpy",
@@ -121,7 +127,10 @@ def runtime_info() -> dict[str, Any]:
 def list_capabilities(registry: RecipeRegistry) -> dict[str, Any]:
     return {
         "mcp_required": False,
-        "tools": list(CONTROLLED_TOOL_NAMES),
+        "tools": list(SUPPORTED_TOOL_NAMES),
+        "supported_tools": list(SUPPORTED_TOOL_NAMES),
+        "planned_tools": list(PLANNED_TOOL_NAMES),
+        "banned_tools": sorted(BANNED_PUBLIC_TOOL_NAMES),
         "recipe_ids": registry.list_ids(),
         "recipes": registry.list_summaries(),
         "raw_python_execution": False,
@@ -130,6 +139,7 @@ def list_capabilities(registry: RecipeRegistry) -> dict[str, Any]:
             "apply_recipe": "OperationManifest.to_dict()",
             "rollback_operation": "OperationManifest.to_dict()",
             "validate_scene": "JSON-safe validation dict",
+            "job_result": "JSON-safe result envelope",
         },
     }
 

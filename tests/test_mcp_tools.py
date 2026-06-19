@@ -3,6 +3,8 @@ from __future__ import annotations
 from openblendkit.mcp.tools import (
     BANNED_PUBLIC_TOOL_NAMES,
     CONTROLLED_TOOL_NAMES,
+    PLANNED_TOOL_NAMES,
+    SUPPORTED_TOOL_NAMES,
     apply_recipe,
     job_result,
     list_capabilities,
@@ -20,6 +22,23 @@ from openblendkit.recipes.registry import RecipeRegistry
 
 def test_mcp_surface_excludes_raw_execution_tools():
     assert BANNED_PUBLIC_TOOL_NAMES.isdisjoint(CONTROLLED_TOOL_NAMES)
+    assert BANNED_PUBLIC_TOOL_NAMES.isdisjoint(SUPPORTED_TOOL_NAMES)
+    assert BANNED_PUBLIC_TOOL_NAMES.isdisjoint(PLANNED_TOOL_NAMES)
+
+
+def test_mcp_supported_and_planned_tools_are_separated():
+    assert "runtime_info" in SUPPORTED_TOOL_NAMES
+    assert "apply_recipe" in SUPPORTED_TOOL_NAMES
+    assert "validate_scene" in SUPPORTED_TOOL_NAMES
+    assert "rollback_operation" in SUPPORTED_TOOL_NAMES
+    assert "job_result" in SUPPORTED_TOOL_NAMES
+
+    assert "project_info" in PLANNED_TOOL_NAMES
+    assert "inspect_scene" in PLANNED_TOOL_NAMES
+    assert "capture_viewport" in PLANNED_TOOL_NAMES
+    assert "render_preview" in PLANNED_TOOL_NAMES
+
+    assert set(SUPPORTED_TOOL_NAMES).isdisjoint(PLANNED_TOOL_NAMES)
 
 
 def test_mcp_runtime_info_is_not_mcp_required():
@@ -39,9 +58,12 @@ def test_mcp_capabilities_are_recipe_based_and_not_mandatory():
 
     assert capabilities["mcp_required"] is False
     assert capabilities["raw_python_execution"] is False
+    assert capabilities["tools"] == capabilities["supported_tools"]
+    assert "project_info" not in capabilities["supported_tools"]
+    assert "project_info" in capabilities["planned_tools"]
     assert PANEL_CUT_RECIPE_ID in capabilities["recipe_ids"]
     assert CONTROL_PANEL_TILE_RECIPE_ID in capabilities["recipe_ids"]
-    assert "apply_recipe" in capabilities["tools"]
+    assert "apply_recipe" in capabilities["supported_tools"]
     assert capabilities["output_contracts"]["apply_recipe"] == "OperationManifest.to_dict()"
 
 

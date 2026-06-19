@@ -115,8 +115,9 @@ tests/         non-Blender unit tests and Blender smoke scripts
 
 `openblendkit.mcp.tools` exposes in-process controlled tool functions for
 capability listing, recipe application, scene validation, rollback, and simple
-job-result formatting. This is not a full MCP server yet, and it does not expose
-raw Python, shell, or arbitrary `bpy` execution tools.
+job-result formatting. Capability output separates supported, planned, and
+banned tools. This is not a full MCP server yet, and it does not expose raw
+Python, shell, or arbitrary `bpy` execution tools.
 
 ## Development
 

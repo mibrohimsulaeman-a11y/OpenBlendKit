@@ -37,6 +37,7 @@
 
 - [x] Controlled tool allowlist scaffold.
 - [x] In-process controlled tool wrappers for apply/validate/rollback/job result.
+- [x] Tool contract separates supported, planned, and banned tools.
 - [ ] Full MCP server process.
 - [ ] Session token.
 - [ ] Capture/validate/rollback loop through external MCP client.
