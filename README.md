@@ -111,6 +111,13 @@ scripts/       local packaging/development scripts
 tests/         non-Blender unit tests and Blender smoke scripts
 ```
 
+## Controlled MCP-style tools
+
+`openblendkit.mcp.tools` exposes in-process controlled tool functions for
+capability listing, recipe application, scene validation, rollback, and simple
+job-result formatting. This is not a full MCP server yet, and it does not expose
+raw Python, shell, or arbitrary `bpy` execution tools.
+
 ## Development
 
 Run the lightweight test suite without Blender:

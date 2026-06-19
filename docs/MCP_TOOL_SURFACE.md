@@ -35,6 +35,13 @@ The Python MCP surface reports:
 - recipe ids and summaries
 - banned public raw-execution tool names
 
+## M3A in-process contract
+
+Current MCP-style tools are plain Python functions in `openblendkit.mcp.tools`.
+They are not a server process yet. `apply_recipe()` and `rollback_operation()`
+return JSON-safe `OperationManifest.to_dict()` payloads, and `validate_scene()`
+returns a JSON-safe validation dictionary.
+
 ## Rule
 
 Every MCP mutation should map to a controlled recipe or checked operation and

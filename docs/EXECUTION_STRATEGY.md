@@ -36,9 +36,10 @@
 ## Phase 3 — Optional MCP bridge
 
 - [x] Controlled tool allowlist scaffold.
+- [x] In-process controlled tool wrappers for apply/validate/rollback/job result.
+- [ ] Full MCP server process.
 - [ ] Session token.
-- [ ] Apply recipe through MCP.
-- [ ] Capture/validate/rollback/job result.
+- [ ] Capture/validate/rollback loop through external MCP client.
 
 ## Phase 4 — Human action recorder
 
