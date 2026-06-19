@@ -30,7 +30,7 @@
 - [ ] Bolt/greeble recipe.
 - [x] Preview PNG artifact for the first demo.
 - [ ] General viewport/render capture API.
-- [ ] Rollback command.
+- [x] Minimal manifest rollback by generated collection.
 - [ ] MCP invocation of same recipe.
 
 ## Phase 3 — Optional MCP bridge

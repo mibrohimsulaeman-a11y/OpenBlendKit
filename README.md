@@ -66,7 +66,10 @@ blender --background --factory-startup --python scripts/run_control_panel_demo.p
 
 The demo creates a native Blender hard-surface control panel tile using
 OpenBlendKit recipes. It does not require MCP, paid add-ons, or raw Python
-execution tools. The generated files are written under:
+execution tools. Generated collections can be rolled back by passing the
+operation manifest to `openblendkit.core.rollback.rollback_manifest()`, which
+currently supports the minimal `delete_collection` strategy. The generated files
+are written under:
 
 ```text
 demo_outputs/control_panel_tile/

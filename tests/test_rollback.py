@@ -1,0 +1,60 @@
+from __future__ import annotations
+
+import pytest
+
+from openblendkit.core.manifest import OperationManifest
+from openblendkit.core.rollback import ROLLBACK_DELETE_COLLECTION_ID, rollback_manifest
+
+
+def test_rollback_manifest_requires_hint():
+    manifest = OperationManifest(operation="hard_surface.control_panel_tile.v1")
+
+    with pytest.raises(ValueError, match="rollback_hint is required"):
+        rollback_manifest(manifest)
+
+
+def test_rollback_manifest_rejects_unsupported_strategy():
+    manifest = OperationManifest(operation="hard_surface.control_panel_tile.v1")
+    manifest.set_rollback_hint(strategy="restore_everything", collection="OpenBlendKit_ControlPanelTile")
+
+    with pytest.raises(ValueError, match="Unsupported rollback strategy"):
+        rollback_manifest(manifest)
+
+
+def test_rollback_manifest_records_inputs(monkeypatch):
+    deleted_collections: list[str] = []
+
+    def fake_delete_collection_with_objects(name: str) -> bool:
+        deleted_collections.append(name)
+        return True
+
+    monkeypatch.setattr(
+        "openblendkit.core.rollback.delete_collection_with_objects",
+        fake_delete_collection_with_objects,
+    )
+    source = OperationManifest(operation="hard_surface.control_panel_tile.v1")
+    source.set_rollback_hint(strategy="delete_collection", collection="OpenBlendKit_ControlPanelTile")
+
+    rollback = rollback_manifest(source)
+
+    assert rollback.operation == ROLLBACK_DELETE_COLLECTION_ID
+    assert rollback.status == "completed"
+    assert rollback.inputs == {
+        "source_job_id": source.job_id,
+        "strategy": "delete_collection",
+        "collection": "OpenBlendKit_ControlPanelTile",
+    }
+    assert rollback.collections == ["OpenBlendKit_ControlPanelTile"]
+    assert deleted_collections == ["OpenBlendKit_ControlPanelTile"]
+    assert rollback.events[-1]["type"] == "completed"
+
+
+def test_rollback_manifest_records_missing_collection_as_skipped(monkeypatch):
+    monkeypatch.setattr("openblendkit.core.rollback.delete_collection_with_objects", lambda name: False)
+    source = OperationManifest(operation="hard_surface.control_panel_tile.v1")
+    source.set_rollback_hint(strategy="delete_collection", collection="OpenBlendKit_ControlPanelTile")
+
+    rollback = rollback_manifest(source)
+
+    assert rollback.status == "completed"
+    assert any(event["type"] == "delete_collection_skipped" for event in rollback.events)

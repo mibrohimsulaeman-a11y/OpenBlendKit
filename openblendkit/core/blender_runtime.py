@@ -37,14 +37,23 @@ def _remove_collection_objects(bpy: Any, collection: Any) -> None:
         bpy.data.objects.remove(obj, do_unlink=True)
 
 
+def delete_collection_with_objects(name: str) -> bool:
+    """Delete a collection and all nested objects/collections if it exists."""
+
+    bpy = require_bpy()
+    existing = bpy.data.collections.get(name)
+    if existing is None:
+        return False
+    _remove_collection_objects(bpy, existing)
+    bpy.data.collections.remove(existing)
+    return True
+
+
 def create_or_replace_collection(name: str) -> Any:
     """Create an empty scene-linked collection, replacing an existing one."""
 
     bpy = require_bpy()
-    existing = bpy.data.collections.get(name)
-    if existing is not None:
-        _remove_collection_objects(bpy, existing)
-        bpy.data.collections.remove(existing)
+    delete_collection_with_objects(name)
 
     collection = bpy.data.collections.new(name)
     bpy.context.scene.collection.children.link(collection)

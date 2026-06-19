@@ -242,7 +242,13 @@ def _save_blend_file(manifest: OperationManifest, output_dir: str | Path | None)
     target_dir = Path(output_dir)
     target_dir.mkdir(parents=True, exist_ok=True)
     blend_path = target_dir / "control_panel_tile.blend"
+    for stale_path in (blend_path, blend_path.with_suffix(".blend1")):
+        if stale_path.exists():
+            stale_path.unlink()
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
+    stale_backup = blend_path.with_suffix(".blend1")
+    if stale_backup.exists():
+        stale_backup.unlink()
     manifest.record_artifact(blend_path)
 
 
