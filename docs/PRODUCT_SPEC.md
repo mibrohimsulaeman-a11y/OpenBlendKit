@@ -48,7 +48,7 @@ rollback/commit behavior, and final render setup.
 The current implementation includes:
 
 - `hard_surface.panel_cut.v1` scaffold/no-mutation manifest recipe
-- `hard_surface.control_panel_tile.v1` first native Blender runtime demo recipe
+- `hard_surface.control_panel_tile.v1` first native Blender runtime demo recipe with preview output
 - importable Python package and Blender add-on entrypoints
 - minimal add-on preferences/status configuration
 - checked `bpy.ops` runner with structured results
@@ -59,7 +59,7 @@ The current implementation includes:
 - optional MCP tool surface that excludes raw execution tools
 - non-Blender tests for manifest, safety, registry, MCP, import behavior, and
   recipe dry-runs
-- headless Blender smoke script for the control-panel tile demo
+- headless Blender smoke scripts for the control-panel tile demo and preview artifact
 
 ## License decision
 

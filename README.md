@@ -51,10 +51,11 @@ Current recipes:
 
 ## First Blender runtime demo
 
-Run the headless smoke test inside Blender:
+Run the headless smoke tests inside Blender:
 
 ```bash
 blender --background --factory-startup --python tests/blender_smoke/control_panel_tile_smoke.py
+blender --background --factory-startup --python tests/blender_smoke/control_panel_tile_preview_smoke.py
 ```
 
 Generate reproducible demo outputs:
@@ -71,6 +72,7 @@ execution tools. The generated files are written under:
 demo_outputs/control_panel_tile/
   control_panel_tile.blend
   manifest.json
+  preview.png
 ```
 
 ## Non-goals

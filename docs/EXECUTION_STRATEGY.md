@@ -22,13 +22,14 @@
 
 - [x] First native hard-surface demo recipe:
   `hard_surface.control_panel_tile.v1`.
-- [x] Headless Blender smoke script for the first demo.
+- [x] Headless Blender smoke scripts for the first demo and preview artifact.
 - [ ] Boolean cut/slice/inset.
 - [ ] Bevel/sharpen/weighted normal recipes.
 - [ ] Panel line recipe.
 - [ ] Vent pattern recipe.
 - [ ] Bolt/greeble recipe.
-- [ ] Viewport/render capture.
+- [x] Preview PNG artifact for the first demo.
+- [ ] General viewport/render capture API.
 - [ ] Rollback command.
 - [ ] MCP invocation of same recipe.
 

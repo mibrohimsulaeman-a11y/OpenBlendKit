@@ -216,9 +216,22 @@ def _render_preview(manifest: OperationManifest, output_dir: str | Path | None) 
     target_dir = Path(output_dir)
     target_dir.mkdir(parents=True, exist_ok=True)
     preview_path = target_dir / "preview.png"
-    bpy.context.scene.render.filepath = str(preview_path)
+
+    scene = bpy.context.scene
+    scene.render.filepath = str(preview_path)
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.resolution_x = 960
+    scene.render.resolution_y = 540
+    scene.render.resolution_percentage = 100
+    if scene.camera is None:
+        raise RuntimeError("A camera is required before rendering a preview.")
+
+    bpy.context.view_layer.update()
     bpy.ops.render.render(write_still=True)
+    if not preview_path.exists() or preview_path.stat().st_size <= 0:
+        raise RuntimeError(f"Render preview was not created: {preview_path}")
     manifest.record_artifact(preview_path)
+    manifest.record_event("render_preview_saved", path=str(preview_path), bytes=preview_path.stat().st_size)
 
 
 def _save_blend_file(manifest: OperationManifest, output_dir: str | Path | None) -> None:

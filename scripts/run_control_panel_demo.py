@@ -29,12 +29,13 @@ def main() -> None:
         dry_run=False,
         output_dir=OUTPUT_DIR,
         save_blend=True,
-        render_preview=False,
+        render_preview=True,
     )
     if manifest.status != "completed":
         raise RuntimeError(f"Control panel demo failed: {manifest.to_dict()}")
     print(f"Manifest: {OUTPUT_DIR / 'manifest.json'}")
     print(f"Blend file: {OUTPUT_DIR / 'control_panel_tile.blend'}")
+    print(f"Preview: {OUTPUT_DIR / 'preview.png'}")
 
 
 if __name__ == "__main__":
