@@ -45,6 +45,11 @@ class OperationManifest:
     events: list[dict[str, Any]] = field(default_factory=list)
     artifacts: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
+    created_objects: list[str] = field(default_factory=list)
+    modified_objects: list[str] = field(default_factory=list)
+    collections: list[str] = field(default_factory=list)
+    metadata: dict[str, Any] = field(default_factory=dict)
+    rollback_hint: dict[str, Any] = field(default_factory=dict)
 
     def record_event(self, event_type: str, **payload: Any) -> None:
         self.events.append(
@@ -57,6 +62,24 @@ class OperationManifest:
 
     def record_artifact(self, path: str | Path) -> None:
         self.artifacts.append(str(path))
+
+    def record_created_object(self, name: str) -> None:
+        if name not in self.created_objects:
+            self.created_objects.append(name)
+
+    def record_modified_object(self, name: str) -> None:
+        if name not in self.modified_objects:
+            self.modified_objects.append(name)
+
+    def record_collection(self, name: str) -> None:
+        if name not in self.collections:
+            self.collections.append(name)
+
+    def set_metadata(self, **payload: Any) -> None:
+        self.metadata.update(payload)
+
+    def set_rollback_hint(self, **payload: Any) -> None:
+        self.rollback_hint = payload
 
     def fail(self, message: str) -> None:
         self.status = "failed"
@@ -81,6 +104,11 @@ class OperationManifest:
             "events": _json_safe(self.events),
             "artifacts": _json_safe(self.artifacts),
             "errors": _json_safe(self.errors),
+            "created_objects": _json_safe(self.created_objects),
+            "modified_objects": _json_safe(self.modified_objects),
+            "collections": _json_safe(self.collections),
+            "metadata": _json_safe(self.metadata),
+            "rollback_hint": _json_safe(self.rollback_hint),
         }
 
     def save(self, directory: str | Path) -> Path:
