@@ -72,6 +72,11 @@ capture is more context-sensitive.
 The capability report includes the hard-surface primitive recipe IDs for panel,
 vent, bolt, cleanup, and composed control-panel v2. MCP remains optional.
 
+## M7 bridge contract
+
+`openblendkit.mcp.bridge.ControlledMCPBridge` is a dependency-free in-process
+dispatcher over the supported tool list and returns JSON-safe result envelopes.
+
 ## Rule
 
 Every MCP mutation should map to a controlled recipe or checked operation and

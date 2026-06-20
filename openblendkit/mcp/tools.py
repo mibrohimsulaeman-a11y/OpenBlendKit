@@ -163,6 +163,7 @@ def render_preview(
     filename: str = "preview.png",
     resolution_x: int = 960,
     resolution_y: int = 540,
+    artifact_root: str | Path | None = None,
 ) -> dict[str, Any]:
     """Render a controlled preview PNG artifact for the active Blender scene."""
 
@@ -184,6 +185,7 @@ def render_preview(
             filename=filename,
             resolution_x=resolution_x,
             resolution_y=resolution_y,
+            artifact_root=artifact_root,
         )
     except (RuntimeError, ValueError) as exc:
         result["errors"].append(str(exc))

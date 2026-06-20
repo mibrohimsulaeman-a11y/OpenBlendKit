@@ -59,11 +59,14 @@ The current implementation includes:
 - minimal add-on preferences/status configuration
 - checked `bpy.ops` runner with structured results
 - guarded Blender runtime helpers for native data API primitives
+- controlled artifact path resolution for generated previews, manifests, and
+  blend files
 - strict safety policy primitives
 - JSON-safe operation manifests with collections, created objects, metadata, and
   rollback hints
-- optional MCP tool surface that excludes raw execution tools and supports
-  controlled scene inspection plus render preview artifacts
+- optional MCP tool surface and dependency-free bridge that exclude raw
+  execution tools and support controlled scene inspection, recipe calls,
+  rollback, and render preview artifacts
 - non-Blender tests for manifest, safety, registry, MCP, import behavior, and
   recipe dry-runs
 - headless Blender smoke scripts for the control-panel tile demo, scene

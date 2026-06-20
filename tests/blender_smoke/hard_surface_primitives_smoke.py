@@ -13,6 +13,7 @@ from openblendkit.core.blender_runtime import (  # noqa: E402
     create_cube_object,
     create_or_replace_collection,
 )
+from openblendkit.core.rollback import rollback_manifest  # noqa: E402
 from openblendkit.recipes.hard_surface import (  # noqa: E402
     BEVEL_WEIGHTED_NORMAL_RECIPE_ID,
     BOLT_PATTERN_RECIPE_ID,
@@ -74,6 +75,20 @@ def main() -> None:
         location=(0.0, 0.0, 0.5),
         collection=cleanup_collection,
     )
+    cleanup = registry.apply(
+        BEVEL_WEIGHTED_NORMAL_RECIPE_ID,
+        collection_name="OpenBlendKit_PrimitiveCleanupCheck",
+        amount=0.02,
+        segments=2,
+    )
+    assert cleanup.status == "completed", cleanup.errors
+    modifier_names = [modifier.name for modifier in cube.modifiers]
+    assert modifier_names.count("OBK_bevel") == 1
+    assert modifier_names.count("OBK_weighted_normal") == 1
+    rollback = rollback_manifest(cleanup)
+    assert rollback.status == "completed", rollback.errors
+    assert [modifier.name for modifier in cube.modifiers] == []
+
     for _ in range(2):
         cleanup = registry.apply(
             BEVEL_WEIGHTED_NORMAL_RECIPE_ID,

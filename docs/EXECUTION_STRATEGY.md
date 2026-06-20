@@ -17,6 +17,7 @@
 - [x] Implement guarded Blender runtime helpers.
 - [x] Implement operation manifests.
 - [x] Add scene inspect and render preview capture.
+- [x] Add controlled artifact/output boundary for generated files.
 - [ ] Add viewport capture.
 
 ## Phase 2 — Native hard-surface recipes
@@ -25,7 +26,7 @@
   `hard_surface.control_panel_tile.v1`.
 - [x] Headless Blender smoke scripts for the first demo and preview artifact.
 - [ ] Boolean cut/slice/inset.
-- [x] Bevel weighted-normal cleanup recipe.
+- [x] Bevel weighted-normal cleanup recipe with modifier rollback snapshot.
 - [ ] Panel line recipe.
 - [x] Vent pattern recipe.
 - [x] Bolt placement recipe.
@@ -33,7 +34,7 @@
 - [x] General render preview API.
 - [ ] General viewport capture API.
 - [x] Minimal manifest rollback by generated collection.
-- [ ] MCP invocation of same recipe.
+- [x] Dependency-free controlled bridge for recipe invocation.
 
 ## Phase 3 — Optional MCP bridge
 
@@ -41,6 +42,7 @@
 - [x] In-process controlled tool wrappers for apply/validate/rollback/job result.
 - [x] Tool contract separates supported, planned, and banned tools.
 - [x] Controlled in-process inspect/render-preview loop.
+- [x] Dependency-free controlled bridge dispatcher.
 - [ ] Full MCP server process.
 - [ ] Session token.
 - [ ] Capture/validate/rollback loop through external MCP client.

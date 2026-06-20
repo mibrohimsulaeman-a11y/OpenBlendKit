@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from openblendkit.core.capture import render_preview as render_preview_artifact
+from openblendkit.core.artifacts import resolve_artifact_file
 from openblendkit.core.blender_runtime import (
     add_bevel_modifier,
     add_weighted_normal_modifier,
@@ -147,10 +148,14 @@ def _write_manifest_artifact(
 ) -> Path | None:
     if output_dir is None:
         return None
-    target_dir = Path(output_dir)
-    target_dir.mkdir(parents=True, exist_ok=True)
-    manifest_path = target_dir / "manifest.json"
-    manifest.record_artifact(manifest_path)
+    manifest_path = resolve_artifact_file(
+        output_dir,
+        "manifest.json",
+        operation_name=manifest.operation,
+        suffix=".json",
+    )
+    if str(manifest_path) not in manifest.artifacts:
+        manifest.record_artifact(manifest_path)
     manifest_path.write_text(
         json.dumps(manifest.to_dict(), indent=2, sort_keys=True),
         encoding="utf-8",
@@ -211,9 +216,12 @@ def _save_blend_file(manifest: OperationManifest, output_dir: str | Path | None)
         manifest.record_event("save_blend_skipped", reason="output_dir is required")
         return
     bpy = require_bpy()
-    target_dir = Path(output_dir)
-    target_dir.mkdir(parents=True, exist_ok=True)
-    blend_path = target_dir / "control_panel_tile.blend"
+    blend_path = resolve_artifact_file(
+        output_dir,
+        "control_panel_tile.blend",
+        operation_name=manifest.operation,
+        suffix=".blend",
+    )
     for stale_path in (blend_path, blend_path.with_suffix(".blend1")):
         if stale_path.exists():
             stale_path.unlink()

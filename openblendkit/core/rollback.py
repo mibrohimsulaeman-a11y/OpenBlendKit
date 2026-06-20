@@ -6,6 +6,11 @@ from typing import Any
 
 from openblendkit.core.blender_runtime import delete_collection_with_objects
 from openblendkit.core.manifest import OperationManifest
+from openblendkit.core.mutation import (
+    RESTORE_MODIFIERS_STRATEGY,
+    ROLLBACK_RESTORE_MODIFIERS_ID,
+    restore_modifier_snapshot,
+)
 
 
 ROLLBACK_DELETE_COLLECTION_ID = "rollback.delete_collection.v1"
@@ -19,20 +24,11 @@ def _require_hint_value(hint: dict[str, Any], key: str) -> Any:
     return value
 
 
-def rollback_manifest(manifest: OperationManifest) -> OperationManifest:
-    """Rollback an operation manifest using its recorded rollback hint.
+def _terminal_rollback_hint() -> dict[str, str]:
+    return {"strategy": "none", "reason": "rollback manifests are terminal operations"}
 
-    Only ``delete_collection`` is supported for now. The returned manifest is a
-    new rollback operation manifest; the source manifest is not mutated.
-    """
 
-    if not manifest.rollback_hint:
-        raise ValueError("rollback_hint is required for rollback.")
-
-    strategy = _require_hint_value(manifest.rollback_hint, "strategy")
-    if strategy != DELETE_COLLECTION_STRATEGY:
-        raise ValueError(f"Unsupported rollback strategy: {strategy}")
-
+def _rollback_delete_collection(manifest: OperationManifest, *, strategy: str) -> OperationManifest:
     collection = str(_require_hint_value(manifest.rollback_hint, "collection"))
     rollback = OperationManifest(
         operation=ROLLBACK_DELETE_COLLECTION_ID,
@@ -43,7 +39,7 @@ def rollback_manifest(manifest: OperationManifest) -> OperationManifest:
         },
     )
     rollback.record_collection(collection)
-    rollback.set_rollback_hint(strategy="none", reason="rollback manifests are terminal operations")
+    rollback.set_rollback_hint(**_terminal_rollback_hint())
     rollback.record_event("rollback_started", source_operation=manifest.operation)
 
     deleted = delete_collection_with_objects(collection)
@@ -53,3 +49,46 @@ def rollback_manifest(manifest: OperationManifest) -> OperationManifest:
         rollback.record_event("delete_collection_skipped", collection=collection, reason="missing")
     rollback.complete()
     return rollback
+
+
+def _rollback_restore_modifiers(manifest: OperationManifest, *, strategy: str) -> OperationManifest:
+    snapshot = _require_hint_value(manifest.rollback_hint, "modifier_snapshot")
+    if not isinstance(snapshot, dict):
+        raise ValueError("rollback_hint.modifier_snapshot must be a mapping.")
+
+    object_names = sorted(str(name) for name in snapshot)
+    rollback = OperationManifest(
+        operation=ROLLBACK_RESTORE_MODIFIERS_ID,
+        inputs={
+            "source_job_id": manifest.job_id,
+            "strategy": strategy,
+            "object_names": object_names,
+        },
+    )
+    for object_name in object_names:
+        rollback.record_modified_object(object_name)
+    rollback.set_rollback_hint(**_terminal_rollback_hint())
+    rollback.record_event("rollback_started", source_operation=manifest.operation)
+
+    restored = restore_modifier_snapshot(snapshot)
+    rollback.record_event("restore_modifiers_completed", object_names=restored)
+    rollback.complete()
+    return rollback
+
+
+def rollback_manifest(manifest: OperationManifest) -> OperationManifest:
+    """Rollback an operation manifest using its recorded rollback hint.
+
+    The returned manifest is a new rollback operation manifest; the source
+    manifest is not mutated.
+    """
+
+    if not manifest.rollback_hint:
+        raise ValueError("rollback_hint is required for rollback.")
+
+    strategy = _require_hint_value(manifest.rollback_hint, "strategy")
+    if strategy == DELETE_COLLECTION_STRATEGY:
+        return _rollback_delete_collection(manifest, strategy=strategy)
+    if strategy == RESTORE_MODIFIERS_STRATEGY:
+        return _rollback_restore_modifiers(manifest, strategy=strategy)
+    raise ValueError(f"Unsupported rollback strategy: {strategy}")

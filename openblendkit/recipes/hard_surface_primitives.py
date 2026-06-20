@@ -15,7 +15,9 @@ from openblendkit.core.blender_runtime import (
     require_bpy,
 )
 from openblendkit.core.capture import render_preview as render_preview_artifact
+from openblendkit.core.artifacts import resolve_artifact_file
 from openblendkit.core.manifest import OperationManifest
+from openblendkit.core.mutation import RESTORE_MODIFIERS_STRATEGY, capture_modifier_snapshot
 
 PANEL_CUT_RECIPE_ID = "hard_surface.panel_cut.v1"
 VENT_PATTERN_RECIPE_ID = "hard_surface.vent_pattern.v1"
@@ -113,9 +115,12 @@ def _write_manifest_artifact(
 ) -> Path | None:
     if output_dir is None:
         return None
-    target_dir = Path(output_dir)
-    target_dir.mkdir(parents=True, exist_ok=True)
-    manifest_path = target_dir / filename
+    manifest_path = resolve_artifact_file(
+        output_dir,
+        filename,
+        operation_name=manifest.operation,
+        suffix=".json",
+    )
     if str(manifest_path) not in manifest.artifacts:
         manifest.record_artifact(manifest_path)
     manifest_path.write_text(
@@ -285,9 +290,12 @@ def _save_blend_file(
         manifest.record_event("save_blend_skipped", reason="output_dir is required")
         return
     bpy = require_bpy()
-    target_dir = Path(output_dir)
-    target_dir.mkdir(parents=True, exist_ok=True)
-    blend_path = target_dir / filename
+    blend_path = resolve_artifact_file(
+        output_dir,
+        filename,
+        operation_name=manifest.operation,
+        suffix=".blend",
+    )
     for stale_path in (blend_path, blend_path.with_suffix(".blend1")):
         if stale_path.exists():
             stale_path.unlink()
@@ -649,13 +657,15 @@ def bevel_weighted_normal(
     manifest.record_event("preflight", recipe_id=BEVEL_WEIGHTED_NORMAL_RECIPE_ID)
     if collection_name is not None:
         manifest.record_collection(collection_name)
-    manifest.set_metadata(
-        rollback_supported=False,
-        rollback_reason="Modifier cleanup mutates existing objects.",
-    )
+    manifest.set_metadata(mutation_contract="modifier_stack")
 
     if dry_run:
-        manifest.set_metadata(blender_required=False, geometry="dry_run_modifier_cleanup")
+        manifest.set_metadata(
+            blender_required=False,
+            geometry="dry_run_modifier_cleanup",
+            rollback_supported=False,
+            rollback_reason="No Blender data mutated during dry run.",
+        )
         manifest.record_event("dry_run", message="No Blender data mutated.")
         manifest.complete()
         _write_manifest_artifact(manifest, output_dir)
@@ -666,7 +676,8 @@ def bevel_weighted_normal(
             collection_name=collection_name,
             object_names=object_names,
         )
-        mesh_count = 0
+        mesh_objects = [obj for obj in candidates if getattr(obj, "type", None) == "MESH"]
+        snapshot = capture_modifier_snapshot(mesh_objects)
         for obj in candidates:
             if getattr(obj, "type", None) != "MESH":
                 manifest.record_event("object_skipped", object=obj.name, reason="not_mesh")
@@ -674,8 +685,22 @@ def bevel_weighted_normal(
             _ensure_bevel_modifier(obj, amount=amount, segments=segments)
             _ensure_weighted_normal_modifier(obj)
             manifest.record_modified_object(obj.name)
-            mesh_count += 1
-        manifest.set_metadata(blender_version=get_blender_version(), geometry="modifier_cleanup")
+        mesh_count = len(mesh_objects)
+        if mesh_count:
+            manifest.set_rollback_hint(
+                strategy=RESTORE_MODIFIERS_STRATEGY,
+                modifier_snapshot=snapshot,
+            )
+            manifest.set_metadata(rollback_supported=True)
+        else:
+            manifest.set_metadata(
+                rollback_supported=False,
+                rollback_reason="No mesh objects matched cleanup target.",
+            )
+        manifest.set_metadata(
+            blender_version=get_blender_version(),
+            geometry="modifier_cleanup",
+        )
         manifest.record_event("modifiers_applied", object_count=mesh_count)
         manifest.complete()
         _write_manifest_artifact(manifest, output_dir)

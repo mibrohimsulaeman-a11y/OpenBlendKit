@@ -25,3 +25,21 @@ def test_render_preview_outside_blender_is_clear_failure(tmp_path):
         render_preview(output_dir=tmp_path)
 
     assert not (tmp_path / "preview.png").exists()
+
+
+def test_render_preview_rejects_output_dir_escape_with_artifact_root(tmp_path):
+    with pytest.raises(ValueError, match="parent traversal"):
+        render_preview(
+            output_dir="../escape",
+            artifact_root=tmp_path,
+        )
+
+
+def test_render_preview_rejects_absolute_output_dir_outside_artifact_root(tmp_path):
+    outside = tmp_path.parent / "outside-preview"
+
+    with pytest.raises(ValueError, match="escapes artifact root"):
+        render_preview(
+            output_dir=outside,
+            artifact_root=tmp_path,
+        )

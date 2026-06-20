@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from .artifacts import resolve_artifact_file, validate_artifact_filename
 from .blender_runtime import require_bpy
 
 
@@ -24,24 +25,22 @@ def _validate_resolution(name: str, value: int) -> int:
 
 
 def _validate_png_filename(filename: str) -> str:
-    if not isinstance(filename, str):
-        raise ValueError("filename must be a string.")
-    if not filename.strip():
-        raise ValueError("filename must not be empty.")
-    if filename in {".", ".."}:
-        raise ValueError("filename must name a PNG file, not a directory marker.")
-    if "/" in filename or "\\" in filename:
-        raise ValueError("filename must not contain path separators.")
-    name = Path(filename).name
-    if name != filename:
-        raise ValueError("filename must not contain path traversal.")
-    if Path(name).suffix.lower() != ".png":
-        raise ValueError("filename must use the .png extension.")
-    return name
+    return validate_artifact_filename(filename, suffix=".png")
 
 
-def _preview_path(output_dir: str | Path, filename: str) -> Path:
-    return Path(output_dir).expanduser() / _validate_png_filename(filename)
+def _preview_path(
+    output_dir: str | Path,
+    filename: str,
+    *,
+    artifact_root: str | Path | None = None,
+) -> Path:
+    return resolve_artifact_file(
+        output_dir,
+        _validate_png_filename(filename),
+        artifact_root=artifact_root,
+        operation_name="render_preview",
+        suffix=".png",
+    )
 
 
 def _render_scene_to_path(
@@ -86,6 +85,7 @@ def render_preview(
     filename: str = DEFAULT_PREVIEW_FILENAME,
     resolution_x: int = DEFAULT_PREVIEW_RESOLUTION_X,
     resolution_y: int = DEFAULT_PREVIEW_RESOLUTION_Y,
+    artifact_root: str | Path | None = None,
 ) -> Path:
     """Render the active Blender scene to a controlled PNG preview artifact.
 
@@ -97,7 +97,7 @@ def render_preview(
 
     resolved_x = _validate_resolution("resolution_x", resolution_x)
     resolved_y = _validate_resolution("resolution_y", resolution_y)
-    path = _preview_path(output_dir, filename)
+    path = _preview_path(output_dir, filename, artifact_root=artifact_root)
     bpy = require_bpy()
 
     path.parent.mkdir(parents=True, exist_ok=True)
