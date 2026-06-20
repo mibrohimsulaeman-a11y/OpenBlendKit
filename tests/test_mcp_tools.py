@@ -6,6 +6,7 @@ from openblendkit.mcp.tools import (
     PLANNED_TOOL_NAMES,
     SUPPORTED_TOOL_NAMES,
     apply_recipe,
+    inspect_scene,
     job_result,
     list_capabilities,
     rollback_operation,
@@ -31,10 +32,10 @@ def test_mcp_supported_and_planned_tools_are_separated():
     assert "apply_recipe" in SUPPORTED_TOOL_NAMES
     assert "validate_scene" in SUPPORTED_TOOL_NAMES
     assert "rollback_operation" in SUPPORTED_TOOL_NAMES
+    assert "inspect_scene" in SUPPORTED_TOOL_NAMES
     assert "job_result" in SUPPORTED_TOOL_NAMES
 
     assert "project_info" in PLANNED_TOOL_NAMES
-    assert "inspect_scene" in PLANNED_TOOL_NAMES
     assert "capture_viewport" in PLANNED_TOOL_NAMES
     assert "render_preview" in PLANNED_TOOL_NAMES
 
@@ -65,6 +66,11 @@ def test_mcp_capabilities_are_recipe_based_and_not_mandatory():
     assert CONTROL_PANEL_TILE_RECIPE_ID in capabilities["recipe_ids"]
     assert "apply_recipe" in capabilities["supported_tools"]
     assert capabilities["output_contracts"]["apply_recipe"] == "OperationManifest.to_dict()"
+    assert "inspect_scene" in capabilities["supported_tools"]
+    assert (
+        capabilities["output_contracts"]["inspect_scene"]
+        == "JSON-safe read-only scene inspection dict"
+    )
 
 
 def test_mcp_apply_recipe_returns_json_safe_manifest_dict():
@@ -109,6 +115,15 @@ def test_mcp_validate_scene_outside_blender_is_clear_failure():
     assert result["ok"] is False
     assert result["blender_available"] is False
     assert result["missing_objects"] == []
+    assert result["errors"]
+
+
+def test_mcp_inspect_scene_outside_blender_is_clear_failure():
+    result = inspect_scene()
+
+    assert result["ok"] is False
+    assert result["read_only"] is True
+    assert result["blender_available"] is False
     assert result["errors"]
 
 

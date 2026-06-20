@@ -10,6 +10,7 @@ These tools are callable in-process today:
 - `list_capabilities`
 - `apply_recipe`
 - `validate_scene`
+- `inspect_scene`
 - `rollback_operation`
 - `job_result`
 
@@ -19,7 +20,6 @@ These names are reserved for the controlled tool contract, but are not exposed
 as supported callables yet:
 
 - `project_info`
-- `inspect_scene`
 - `capture_viewport`
 - `commit_operation`
 - `render_preview`
@@ -51,6 +51,13 @@ They are not a server process yet. `list_capabilities()` separates
 overclaim planned functions as callable. `apply_recipe()` and
 `rollback_operation()` return JSON-safe `OperationManifest.to_dict()` payloads,
 and `validate_scene()` returns a JSON-safe validation dictionary.
+
+## M4A scene inspection contract
+
+`inspect_scene(collection_name=None)` requires Blender at execution time and
+does not mutate Blender data. Its output includes scene metadata, collections,
+objects, object modifiers, materials, cameras, lights, counts, and explicit
+errors when Blender or a requested collection is unavailable.
 
 ## Rule
 

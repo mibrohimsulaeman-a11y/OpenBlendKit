@@ -14,6 +14,7 @@ from openblendkit import __version__
 from openblendkit.core.blender_runtime import get_blender_version, require_bpy
 from openblendkit.core.manifest import OperationManifest
 from openblendkit.core.rollback import rollback_manifest
+from openblendkit.core.scene_inspect import inspect_scene as inspect_blender_scene
 from openblendkit.recipes.registry import RecipeRegistry
 
 SUPPORTED_TOOL_NAMES = [
@@ -21,13 +22,13 @@ SUPPORTED_TOOL_NAMES = [
     "list_capabilities",
     "apply_recipe",
     "validate_scene",
+    "inspect_scene",
     "rollback_operation",
     "job_result",
 ]
 
 PLANNED_TOOL_NAMES = [
     "project_info",
-    "inspect_scene",
     "capture_viewport",
     "commit_operation",
     "render_preview",
@@ -68,7 +69,10 @@ def _manifest_from_dict(data: Mapping[str, Any]) -> OperationManifest:
         operation=str(operation),
         schema_version=int(data.get("schema_version", 1)),
         job_id=str(data.get("job_id", "")) or OperationManifest(operation=str(operation)).job_id,
-        created_at=str(data.get("created_at", "")) or OperationManifest(operation=str(operation)).created_at,
+        created_at=(
+            str(data.get("created_at", ""))
+            or OperationManifest(operation=str(operation)).created_at
+        ),
         completed_at=data.get("completed_at"),
         status=str(data.get("status", "started")),
         inputs=dict(data.get("inputs", {})),
@@ -139,9 +143,16 @@ def list_capabilities(registry: RecipeRegistry) -> dict[str, Any]:
             "apply_recipe": "OperationManifest.to_dict()",
             "rollback_operation": "OperationManifest.to_dict()",
             "validate_scene": "JSON-safe validation dict",
+            "inspect_scene": "JSON-safe read-only scene inspection dict",
             "job_result": "JSON-safe result envelope",
         },
     }
+
+
+def inspect_scene(*, collection_name: str | None = None) -> dict[str, Any]:
+    """Inspect the active Blender scene without mutating data."""
+
+    return _json_safe(inspect_blender_scene(collection_name=collection_name))
 
 
 def apply_recipe(registry: RecipeRegistry, recipe_id: str, **kwargs: Any) -> dict[str, Any]:
