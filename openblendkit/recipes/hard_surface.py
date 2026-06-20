@@ -20,16 +20,22 @@ from openblendkit.core.blender_runtime import (
 from openblendkit.core.manifest import OperationManifest
 
 from .registry import Recipe, RecipeRegistry
+from .hard_surface_primitives import (
+    BEVEL_WEIGHTED_NORMAL_RECIPE_ID,
+    BOLT_PATTERN_RECIPE_ID,
+    CONTROL_PANEL_TILE_V2_RECIPE_ID,
+    VENT_PATTERN_RECIPE_ID,
+    bevel_weighted_normal,
+    bolt_pattern,
+    control_panel_tile_v2,
+    panel_cut,
+    vent_pattern,
+)
 
 
 PANEL_CUT_RECIPE_ID = "hard_surface.panel_cut.v1"
 CONTROL_PANEL_TILE_RECIPE_ID = "hard_surface.control_panel_tile.v1"
 
-PANEL_CUT_DEFAULTS = {
-    "width": 0.25,
-    "depth": 0.03,
-    "dry_run": True,
-}
 
 CONTROL_PANEL_TILE_DEFAULTS = {
     "width": 4.0,
@@ -47,44 +53,6 @@ DARK_PANEL_MATERIAL = (0.05, 0.055, 0.065, 1.0)
 ACCENT_MATERIAL = (0.12, 0.18, 0.24, 1.0)
 VENT_MATERIAL = (0.015, 0.017, 0.02, 1.0)
 BOLT_MATERIAL = (0.45, 0.42, 0.36, 1.0)
-
-
-def panel_cut(
-    *,
-    target: str | None = None,
-    width: float = PANEL_CUT_DEFAULTS["width"],
-    depth: float = PANEL_CUT_DEFAULTS["depth"],
-    dry_run: bool = PANEL_CUT_DEFAULTS["dry_run"],
-    **kwargs: Any,
-) -> OperationManifest:
-    """Create a manifest for the planned panel-cut workflow.
-
-    Real geometry mutation will be implemented after the core operation runner and
-    fixture scenes are in place.
-    """
-
-    if width <= 0:
-        raise ValueError("Panel cut width must be positive.")
-    if depth <= 0:
-        raise ValueError("Panel cut depth must be positive.")
-
-    inputs: dict[str, Any] = {
-        "target": target,
-        "width": width,
-        "depth": depth,
-        "dry_run": dry_run,
-    }
-    if kwargs:
-        inputs["extra"] = kwargs
-
-    manifest = OperationManifest(operation=PANEL_CUT_RECIPE_ID, inputs=inputs)
-    manifest.record_event("preflight", recipe_id=PANEL_CUT_RECIPE_ID, target=target)
-    manifest.record_event(
-        "dry_run" if dry_run else "planned",
-        message="Panel-cut geometry implementation pending; no Blender data mutated.",
-    )
-    manifest.complete()
-    return manifest
 
 
 def _validate_positive_dimension(name: str, value: float) -> None:
@@ -408,9 +376,36 @@ def register_hard_surface_recipes(registry: RecipeRegistry) -> None:
         Recipe(
             recipe_id=PANEL_CUT_RECIPE_ID,
             title="Hard Surface Panel Cut",
-            description="Native OpenBlendKit panel-cut recipe scaffold.",
+            description="Generated native panel/inset primitive; does not mutate target mesh.",
             handler=panel_cut,
-            tags=("hard_surface", "panel", "scaffold"),
+            tags=("hard_surface", "panel", "primitive"),
+        )
+    )
+    registry.register(
+        Recipe(
+            recipe_id=VENT_PATTERN_RECIPE_ID,
+            title="Hard Surface Vent Pattern",
+            description="Generated native vent/slat pattern primitive.",
+            handler=vent_pattern,
+            tags=("hard_surface", "vent", "primitive"),
+        )
+    )
+    registry.register(
+        Recipe(
+            recipe_id=BOLT_PATTERN_RECIPE_ID,
+            title="Hard Surface Bolt Pattern",
+            description="Generated native bolt/greeble placement primitive.",
+            handler=bolt_pattern,
+            tags=("hard_surface", "bolt", "primitive"),
+        )
+    )
+    registry.register(
+        Recipe(
+            recipe_id=BEVEL_WEIGHTED_NORMAL_RECIPE_ID,
+            title="Hard Surface Bevel Weighted Normal",
+            description="Idempotent bevel and weighted-normal modifier cleanup recipe.",
+            handler=bevel_weighted_normal,
+            tags=("hard_surface", "modifiers", "cleanup"),
         )
     )
     registry.register(
@@ -420,5 +415,14 @@ def register_hard_surface_recipes(registry: RecipeRegistry) -> None:
             description="Native Blender hard-surface control-panel tile demo recipe.",
             handler=control_panel_tile,
             tags=("hard_surface", "control_panel", "demo"),
+        )
+    )
+    registry.register(
+        Recipe(
+            recipe_id=CONTROL_PANEL_TILE_V2_RECIPE_ID,
+            title="Hard Surface Control Panel Tile V2",
+            description="Composed control-panel tile built from reusable primitive recipes.",
+            handler=control_panel_tile_v2,
+            tags=("hard_surface", "control_panel", "composition"),
         )
     )

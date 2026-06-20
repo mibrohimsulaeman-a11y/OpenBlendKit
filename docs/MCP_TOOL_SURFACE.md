@@ -67,6 +67,11 @@ active scene camera to one controlled PNG artifact. The filename must be a
 single `.png` basename; `capture_viewport` remains planned because viewport
 capture is more context-sensitive.
 
+## Recipe pack contract
+
+The capability report includes the hard-surface primitive recipe IDs for panel,
+vent, bolt, cleanup, and composed control-panel v2. MCP remains optional.
+
 ## Rule
 
 Every MCP mutation should map to a controlled recipe or checked operation and

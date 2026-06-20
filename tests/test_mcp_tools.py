@@ -16,6 +16,10 @@ from openblendkit.mcp.tools import (
 )
 from openblendkit.recipes.hard_surface import (
     CONTROL_PANEL_TILE_RECIPE_ID,
+    CONTROL_PANEL_TILE_V2_RECIPE_ID,
+    VENT_PATTERN_RECIPE_ID,
+    BOLT_PATTERN_RECIPE_ID,
+    BEVEL_WEIGHTED_NORMAL_RECIPE_ID,
     PANEL_CUT_RECIPE_ID,
     register_hard_surface_recipes,
 )
@@ -64,6 +68,10 @@ def test_mcp_capabilities_are_recipe_based_and_not_mandatory():
     assert "project_info" not in capabilities["supported_tools"]
     assert "project_info" in capabilities["planned_tools"]
     assert PANEL_CUT_RECIPE_ID in capabilities["recipe_ids"]
+    assert VENT_PATTERN_RECIPE_ID in capabilities["recipe_ids"]
+    assert BOLT_PATTERN_RECIPE_ID in capabilities["recipe_ids"]
+    assert BEVEL_WEIGHTED_NORMAL_RECIPE_ID in capabilities["recipe_ids"]
+    assert CONTROL_PANEL_TILE_V2_RECIPE_ID in capabilities["recipe_ids"]
     assert CONTROL_PANEL_TILE_RECIPE_ID in capabilities["recipe_ids"]
     assert "apply_recipe" in capabilities["supported_tools"]
     assert capabilities["output_contracts"]["apply_recipe"] == "OperationManifest.to_dict()"
@@ -81,6 +89,10 @@ def test_mcp_apply_recipe_returns_json_safe_manifest_dict():
     register_hard_surface_recipes(registry)
 
     manifest = apply_recipe(registry, CONTROL_PANEL_TILE_RECIPE_ID, dry_run=True)
+    CONTROL_PANEL_TILE_V2_RECIPE_ID,
+    VENT_PATTERN_RECIPE_ID,
+    BOLT_PATTERN_RECIPE_ID,
+    BEVEL_WEIGHTED_NORMAL_RECIPE_ID,
 
     assert manifest["operation"] == CONTROL_PANEL_TILE_RECIPE_ID
     assert manifest["status"] == "completed"
@@ -102,6 +114,10 @@ def test_mcp_rollback_operation_accepts_manifest_dict(monkeypatch):
     registry = RecipeRegistry()
     register_hard_surface_recipes(registry)
     manifest = apply_recipe(registry, CONTROL_PANEL_TILE_RECIPE_ID, dry_run=True)
+    CONTROL_PANEL_TILE_V2_RECIPE_ID,
+    VENT_PATTERN_RECIPE_ID,
+    BOLT_PATTERN_RECIPE_ID,
+    BEVEL_WEIGHTED_NORMAL_RECIPE_ID,
 
     rollback = rollback_operation(manifest)
 
@@ -145,3 +161,20 @@ def test_mcp_job_result_is_json_safe():
 
     assert result["status"] == "completed"
     assert result["result"]["paths"] == ["a", "b"]
+
+
+def test_mcp_apply_composed_recipe_returns_json_safe_manifest_dict():
+    registry = RecipeRegistry()
+    register_hard_surface_recipes(registry)
+
+    manifest = apply_recipe(registry, CONTROL_PANEL_TILE_V2_RECIPE_ID, dry_run=True)
+
+    assert manifest["operation"] == CONTROL_PANEL_TILE_V2_RECIPE_ID
+    assert manifest["status"] == "completed"
+    assert manifest["metadata"]["geometry"] == "dry_run_composed_primitives"
+    assert manifest["metadata"]["composition"] == [
+        PANEL_CUT_RECIPE_ID,
+        VENT_PATTERN_RECIPE_ID,
+        BOLT_PATTERN_RECIPE_ID,
+        BEVEL_WEIGHTED_NORMAL_RECIPE_ID,
+    ]

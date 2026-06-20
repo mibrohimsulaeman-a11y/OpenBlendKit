@@ -47,9 +47,14 @@ rollback/commit behavior, and final render setup.
 
 The current implementation includes:
 
-- `hard_surface.panel_cut.v1` scaffold/no-mutation manifest recipe
+- `hard_surface.panel_cut.v1` generated native panel/inset primitive
+- `hard_surface.vent_pattern.v1` generated native vent/slat primitive
+- `hard_surface.bolt_pattern.v1` generated native bolt/greeble placement primitive
+- `hard_surface.bevel_weighted_normal.v1` modifier cleanup recipe for mesh
+  objects
 - `hard_surface.control_panel_tile.v1` first native Blender runtime demo
   recipe with preview output
+- `hard_surface.control_panel_tile.v2` composed control-panel recipe
 - importable Python package and Blender add-on entrypoints
 - minimal add-on preferences/status configuration
 - checked `bpy.ops` runner with structured results

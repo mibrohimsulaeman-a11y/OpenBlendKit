@@ -25,10 +25,10 @@
   `hard_surface.control_panel_tile.v1`.
 - [x] Headless Blender smoke scripts for the first demo and preview artifact.
 - [ ] Boolean cut/slice/inset.
-- [ ] Bevel/sharpen/weighted normal recipes.
+- [x] Bevel weighted-normal cleanup recipe.
 - [ ] Panel line recipe.
-- [ ] Vent pattern recipe.
-- [ ] Bolt/greeble recipe.
+- [x] Vent pattern recipe.
+- [x] Bolt placement recipe.
 - [x] Preview PNG artifact for the first demo.
 - [x] General render preview API.
 - [ ] General viewport capture API.

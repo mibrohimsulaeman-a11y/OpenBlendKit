@@ -44,10 +44,16 @@ demo from a clean Blender scene:
 
 Current recipes:
 
-- `hard_surface.panel_cut.v1` — scaffold/no-mutation manifest recipe.
+- `hard_surface.panel_cut.v1` — generated panel/inset primitive.
+- `hard_surface.vent_pattern.v1` — generated vent/slat primitive.
+- `hard_surface.bolt_pattern.v1` — generated bolt placement primitive.
+- `hard_surface.bevel_weighted_normal.v1` — modifier cleanup recipe for mesh
+  objects.
 - `hard_surface.control_panel_tile.v1` — first native Blender runtime demo using
   deterministic primitives, bevels, weighted normals, materials, camera, light,
   and manifest output.
+- `hard_surface.control_panel_tile.v2` — composed control-panel recipe built
+  from the primitive pack.
 
 ## First Blender runtime demo
 
