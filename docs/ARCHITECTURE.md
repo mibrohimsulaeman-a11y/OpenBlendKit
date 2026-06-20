@@ -6,8 +6,11 @@ OpenBlendKit Core
   checked operation runner
   safety policy
   operation manifest layer
-  scene graph inspection       # planned
-  viewport/render capture      # planned
+  scene graph inspection
+  render preview capture
+  viewport capture             # planned
+  artifact/output boundaries
+  rollback helpers
 
 OpenBlendKit Recipes
   hard-surface modeling recipes
@@ -20,11 +23,13 @@ OpenBlendKit Add-on Runtime
   preferences/config
   optional status panel
   local runtime bridge
+  minimal preferences/status configuration
 
 OpenBlendKit MCP
-  optional MCP tool surface
-  session token                # planned
+  optional MCP-style tool surface
+  dependency-free controlled bridge
   tool allowlist
+  session token                # planned
   job status/result            # planned
 
 OpenBlendKit Adapter SDK
@@ -57,3 +62,28 @@ manifest.
 - Direct operation calls should be allowlisted by policy when exposed publicly.
 - MCP tools expose recipes and controlled operations, not arbitrary scripts.
 - Add-on UI remains preferences/status first until recipes are useful.
+
+## Current hard-surface package shape
+
+The current hard-surface layer has a stable public registration entrypoint in
+`openblendkit.recipes.hard_surface.register_hard_surface_recipes()`. The first
+primitive pack lives in `openblendkit.recipes.hard_surface_primitives`. M8B should
+split that implementation by concern before adding more target-mesh mutation:
+
+- `hard_surface_panel` for panel/cut/inset behavior
+- `hard_surface_patterns` for vent and bolt patterns
+- `hard_surface_modifiers` for bevel/weighted-normal cleanup
+- `hard_surface_tiles` for composed control-panel workflows
+
+The split must preserve recipe IDs and dry-run manifest behavior.
+
+## Rollback model
+
+Rollback is manifest-driven and intentionally narrow. Current supported
+strategies are:
+
+- `delete_collection` for generated collections
+- `restore_modifiers` for controlled modifier-stack changes
+
+OpenBlendKit does not yet provide full scene transactions or mesh snapshot
+rollback.

@@ -82,3 +82,10 @@ dispatcher over the supported tool list and returns JSON-safe result envelopes.
 Every MCP mutation should map to a controlled recipe or checked operation and
 produce a manifest. Raw Python execution is not part of the public default MCP
 surface.
+
+## Release checkpoint notes
+
+The supported list must stay synchronized with implemented Python callables and
+bridge dispatch cases. `capture_viewport` remains planned until a real
+implementation and Blender smoke test exist. `commit_operation` remains planned
+because current rollback hints are not a full transaction model.

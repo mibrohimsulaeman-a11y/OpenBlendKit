@@ -10,9 +10,9 @@ marketplace, and not a clone of paid Blender add-ons.
 
 ## Status
 
-Founder R&D active candidate. This repository is an initial scaffold for the
-runtime, recipe, safety, documentation, and test shape. It is not an official
-Vastar.ai product.
+Founder R&D active candidate. This repository is a pre-alpha implementation
+checkpoint, not a public product launch. It is not an official Vastar.ai product
+unless explicitly reclassified later.
 
 ## Product thesis
 
@@ -36,11 +36,11 @@ demo from a clean Blender scene:
 
 1. inspect scene
 2. apply native hard-surface recipes
-3. capture viewport before/after
-4. write operation manifest
-5. optionally invoke the same recipe through MCP
-6. support rollback/commit where feasible
-7. set up final render preview
+3. write operation manifest and controlled artifacts
+4. optionally invoke the same recipe through the controlled bridge
+5. support rollback where the manifest records a strategy
+6. set up final render preview
+7. keep true viewport capture planned until it is smoke-testable
 
 Current recipes:
 
@@ -62,6 +62,11 @@ Run the headless smoke tests inside Blender:
 ```bash
 blender --background --factory-startup --python tests/blender_smoke/control_panel_tile_smoke.py
 blender --background --factory-startup --python tests/blender_smoke/control_panel_tile_preview_smoke.py
+blender --background --factory-startup --python tests/blender_smoke/control_panel_tile_rollback_smoke.py
+blender --background --factory-startup --python tests/blender_smoke/control_panel_tile_mcp_tools_smoke.py
+blender --background --factory-startup --python tests/blender_smoke/control_panel_tile_render_preview_smoke.py
+blender --background --factory-startup --python tests/blender_smoke/hard_surface_primitives_smoke.py
+blender --background --factory-startup --python tests/blender_smoke/tile_v2_smoke.py
 ```
 
 Generate reproducible demo outputs:
@@ -72,10 +77,11 @@ blender --background --factory-startup --python scripts/run_control_panel_demo.p
 
 The demo creates a native Blender hard-surface control panel tile using
 OpenBlendKit recipes. It does not require MCP, paid add-ons, or raw Python
-execution tools. Controlled artifacts use `openblendkit.core.artifacts`. Generated collections can be rolled back by passing the
-operation manifest to `openblendkit.core.rollback.rollback_manifest()`, which
-currently supports the minimal `delete_collection` strategy. The generated files
-are written under:
+execution tools. Controlled artifacts use `openblendkit.core.artifacts`.
+Generated collections can be rolled back by passing the operation manifest to
+`openblendkit.core.rollback.rollback_manifest()`. Current rollback support is
+explicitly scoped to `delete_collection` and `restore_modifiers`; it is not a
+full scene transaction engine. The generated files are written under:
 
 ```text
 demo_outputs/control_panel_tile/

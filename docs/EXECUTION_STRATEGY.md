@@ -72,3 +72,13 @@
 - Do not expose raw code execution.
 - Avoid background Blender data mutation.
 - Prefer small patches with tests or fixture manifests.
+
+## M7.1 release contract hardening
+
+- [x] Push M5-M7 checkpoint to `origin/main` after explicit approval.
+- [x] Audit README and docs for workflow-toolkit positioning.
+- [x] Record M4A-M7 release notes.
+- [x] Add validation matrix for tests, packaging, Blender smokes, and tool
+  contracts.
+- [x] Keep full MCP server, viewport capture, target-object panel boolean, and
+  public release claims deferred.

@@ -1,0 +1,57 @@
+# OpenBlendKit Release Notes
+
+This file records implementation checkpoints. It is not a public launch claim.
+
+## M7 local/remote checkpoint
+
+Status: pre-alpha Founder R&D checkpoint.
+
+### M4A — Read-only scene inspection
+
+- Added JSON-safe `inspect_scene()` for Blender scene, collection, object,
+  modifier, material, camera, light, and count inspection.
+- Exposed `inspect_scene` through the supported in-process MCP-style tool
+  surface only after implementation and tests existed.
+- Added outside-Blender failure behavior and a Blender smoke path.
+
+### M4B — Controlled render preview API
+
+- Added `openblendkit.core.capture.render_preview(...)` for one bounded PNG
+  render-preview artifact.
+- Added artifact filename and path validation through
+  `openblendkit.core.artifacts`.
+- Exposed `render_preview` as a supported MCP-style tool after smoke coverage.
+
+### M5 — Hard-surface primitive recipe pack
+
+- Added reusable recipe IDs for panel, vent, bolt, bevel/weighted-normal cleanup,
+  and composed control-panel v2 workflows.
+- Kept recipes native-only and free of paid add-on dependencies.
+- Preserved dry-run manifests for non-Blender contract tests.
+
+### M6 — Mutation and rollback semantics
+
+- Kept generated collection rollback as the safe default for generated content.
+- Added modifier-stack snapshot rollback for controlled modifier cleanup.
+- Did not claim full scene transaction or mesh-apply rollback.
+
+### M7 — Controlled bridge
+
+- Added `openblendkit.mcp.bridge.ControlledMCPBridge` as a dependency-free
+  in-process dispatcher over the supported tool list.
+- Blocked banned raw-execution names and returned JSON-safe result envelopes.
+- Kept full MCP transport, auth, session token, and persistent job lifecycle
+  deferred.
+
+## Known limitations
+
+- No full MCP server process yet.
+- No public raw Python, raw shell, or arbitrary `bpy.ops` executor.
+- `capture_viewport` remains planned until a headless-smoke-testable viewport
+  contract exists.
+- `hard_surface.panel_cut.v1` currently generates a panel/inset primitive; it is
+  not yet an arbitrary-target destructive boolean cut.
+- `apply=True` mesh-destructive workflows are deferred until mesh snapshot
+  rollback exists.
+- Blender CI matrix and public release tags are not formalized.
+- Name and trademark clearance remain open before public marketing.

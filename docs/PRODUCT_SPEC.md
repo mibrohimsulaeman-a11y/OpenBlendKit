@@ -40,8 +40,9 @@ Generate and refine a hard-surface sci-fi crate/control panel from a clean
 Blender scene.
 
 The demo should show native recipe execution, no paid add-on dependency,
-viewport capture before/after, operation manifest, optional MCP invocation,
-rollback/commit behavior, and final render setup.
+operation manifests, controlled artifacts, optional controlled-bridge invocation,
+rollback where a strategy is implemented, and final render setup. True viewport
+capture remains planned until it has a reliable smoke-tested contract.
 
 ## Current implementation target
 
@@ -77,3 +78,16 @@ The current implementation includes:
 The current license decision is GPL-3.0-or-later. This is compatible with the
 project's Blender add-on direction and is encoded in `pyproject.toml` and the
 full `LICENSE` text.
+
+
+## Current known limitations
+
+- Full MCP transport/server, session token, and persistent job lifecycle remain
+  deferred.
+- `capture_viewport` is planned, not supported.
+- `hard_surface.panel_cut.v1` is a generated native panel/inset primitive, not a
+  target-object boolean cut yet.
+- Mesh-apply workflows require future mesh snapshot rollback before they should
+  be advertised as safe.
+- Blender version matrix, public release tags, and name/trademark clearance are
+  still open.
