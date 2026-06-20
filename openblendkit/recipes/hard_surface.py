@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from openblendkit.core.capture import render_preview as render_preview_artifact
 from openblendkit.core.blender_runtime import (
     add_bevel_modifier,
     add_weighted_normal_modifier,
@@ -172,25 +173,41 @@ def _record_created(manifest: OperationManifest, obj: Any, *, modified: bool = F
         manifest.record_modified_object(obj.name)
 
 
-def _write_manifest_artifact(manifest: OperationManifest, output_dir: str | Path | None) -> Path | None:
+def _write_manifest_artifact(
+    manifest: OperationManifest,
+    output_dir: str | Path | None,
+) -> Path | None:
     if output_dir is None:
         return None
     target_dir = Path(output_dir)
     target_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = target_dir / "manifest.json"
     manifest.record_artifact(manifest_path)
-    manifest_path.write_text(json.dumps(manifest.to_dict(), indent=2, sort_keys=True), encoding="utf-8")
+    manifest_path.write_text(
+        json.dumps(manifest.to_dict(), indent=2, sort_keys=True),
+        encoding="utf-8",
+    )
     return manifest_path
 
 
-def _add_camera_and_light(manifest: OperationManifest, collection: Any, *, width: float, height: float) -> None:
+def _add_camera_and_light(
+    manifest: OperationManifest,
+    collection: Any,
+    *,
+    width: float,
+    height: float,
+) -> None:
     bpy = require_bpy()
     camera_data = bpy.data.cameras.new("OBK_control_panel_camera_data")
     camera = bpy.data.objects.new("OBK_control_panel_camera", camera_data)
     collection.objects.link(camera)
     camera.location = (0.0, -max(width, height) * 2.2, height * 0.6)
     target = (0.0, 0.0, height * 0.5)
-    direction = bpy.mathutils.Vector(target) - camera.location if hasattr(bpy, "mathutils") else None
+    direction = (
+        bpy.mathutils.Vector(target) - camera.location
+        if hasattr(bpy, "mathutils")
+        else None
+    )
     if direction is None:
         from mathutils import Vector  # type: ignore[import-not-found]
 
@@ -212,26 +229,13 @@ def _render_preview(manifest: OperationManifest, output_dir: str | Path | None) 
     if output_dir is None:
         manifest.record_event("render_preview_skipped", reason="output_dir is required")
         return
-    bpy = require_bpy()
-    target_dir = Path(output_dir)
-    target_dir.mkdir(parents=True, exist_ok=True)
-    preview_path = target_dir / "preview.png"
-
-    scene = bpy.context.scene
-    scene.render.filepath = str(preview_path)
-    scene.render.image_settings.file_format = "PNG"
-    scene.render.resolution_x = 960
-    scene.render.resolution_y = 540
-    scene.render.resolution_percentage = 100
-    if scene.camera is None:
-        raise RuntimeError("A camera is required before rendering a preview.")
-
-    bpy.context.view_layer.update()
-    bpy.ops.render.render(write_still=True)
-    if not preview_path.exists() or preview_path.stat().st_size <= 0:
-        raise RuntimeError(f"Render preview was not created: {preview_path}")
+    preview_path = render_preview_artifact(output_dir=output_dir)
     manifest.record_artifact(preview_path)
-    manifest.record_event("render_preview_saved", path=str(preview_path), bytes=preview_path.stat().st_size)
+    manifest.record_event(
+        "render_preview_saved",
+        path=str(preview_path),
+        bytes=preview_path.stat().st_size,
+    )
 
 
 def _save_blend_file(manifest: OperationManifest, output_dir: str | Path | None) -> None:

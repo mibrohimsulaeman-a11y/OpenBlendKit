@@ -12,6 +12,7 @@ from typing import Any
 
 from openblendkit import __version__
 from openblendkit.core.blender_runtime import get_blender_version, require_bpy
+from openblendkit.core.capture import render_preview as render_preview_artifact
 from openblendkit.core.manifest import OperationManifest
 from openblendkit.core.rollback import rollback_manifest
 from openblendkit.core.scene_inspect import inspect_scene as inspect_blender_scene
@@ -23,6 +24,7 @@ SUPPORTED_TOOL_NAMES = [
     "apply_recipe",
     "validate_scene",
     "inspect_scene",
+    "render_preview",
     "rollback_operation",
     "job_result",
 ]
@@ -31,7 +33,6 @@ PLANNED_TOOL_NAMES = [
     "project_info",
     "capture_viewport",
     "commit_operation",
-    "render_preview",
     "job_status",
 ]
 
@@ -144,6 +145,7 @@ def list_capabilities(registry: RecipeRegistry) -> dict[str, Any]:
             "rollback_operation": "OperationManifest.to_dict()",
             "validate_scene": "JSON-safe validation dict",
             "inspect_scene": "JSON-safe read-only scene inspection dict",
+            "render_preview": "JSON-safe preview artifact dict",
             "job_result": "JSON-safe result envelope",
         },
     }
@@ -153,6 +155,48 @@ def inspect_scene(*, collection_name: str | None = None) -> dict[str, Any]:
     """Inspect the active Blender scene without mutating data."""
 
     return _json_safe(inspect_blender_scene(collection_name=collection_name))
+
+
+def render_preview(
+    *,
+    output_dir: str | Path,
+    filename: str = "preview.png",
+    resolution_x: int = 960,
+    resolution_y: int = 540,
+) -> dict[str, Any]:
+    """Render a controlled preview PNG artifact for the active Blender scene."""
+
+    result: dict[str, Any] = {
+        "ok": False,
+        "blender_available": False,
+        "path": None,
+        "bytes": 0,
+        "filename": filename,
+        "resolution_x": resolution_x,
+        "resolution_y": resolution_y,
+        "errors": [],
+    }
+    try:
+        get_blender_version()
+        result["blender_available"] = True
+        path = render_preview_artifact(
+            output_dir=output_dir,
+            filename=filename,
+            resolution_x=resolution_x,
+            resolution_y=resolution_y,
+        )
+    except (RuntimeError, ValueError) as exc:
+        result["errors"].append(str(exc))
+        return _json_safe(result)
+
+    result.update(
+        {
+            "ok": True,
+            "path": path,
+            "bytes": path.stat().st_size,
+        }
+    )
+    return _json_safe(result)
 
 
 def apply_recipe(registry: RecipeRegistry, recipe_id: str, **kwargs: Any) -> dict[str, Any]:

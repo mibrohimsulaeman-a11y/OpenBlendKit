@@ -11,6 +11,7 @@ These tools are callable in-process today:
 - `apply_recipe`
 - `validate_scene`
 - `inspect_scene`
+- `render_preview`
 - `rollback_operation`
 - `job_result`
 
@@ -22,7 +23,6 @@ as supported callables yet:
 - `project_info`
 - `capture_viewport`
 - `commit_operation`
-- `render_preview`
 - `job_status`
 
 ## Not allowed by default
@@ -58,6 +58,14 @@ and `validate_scene()` returns a JSON-safe validation dictionary.
 does not mutate Blender data. Its output includes scene metadata, collections,
 objects, object modifiers, materials, cameras, lights, counts, and explicit
 errors when Blender or a requested collection is unavailable.
+
+## M4B render preview contract
+
+`render_preview(output_dir, filename="preview.png", resolution_x=960,
+resolution_y=540)` requires Blender at execution time and renders the
+active scene camera to one controlled PNG artifact. The filename must be a
+single `.png` basename; `capture_viewport` remains planned because viewport
+capture is more context-sensitive.
 
 ## Rule
 

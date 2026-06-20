@@ -10,6 +10,7 @@ from openblendkit.mcp.tools import (
     job_result,
     list_capabilities,
     rollback_operation,
+    render_preview,
     runtime_info,
     validate_scene,
 )
@@ -33,11 +34,11 @@ def test_mcp_supported_and_planned_tools_are_separated():
     assert "validate_scene" in SUPPORTED_TOOL_NAMES
     assert "rollback_operation" in SUPPORTED_TOOL_NAMES
     assert "inspect_scene" in SUPPORTED_TOOL_NAMES
+    assert "render_preview" in SUPPORTED_TOOL_NAMES
     assert "job_result" in SUPPORTED_TOOL_NAMES
 
     assert "project_info" in PLANNED_TOOL_NAMES
     assert "capture_viewport" in PLANNED_TOOL_NAMES
-    assert "render_preview" in PLANNED_TOOL_NAMES
 
     assert set(SUPPORTED_TOOL_NAMES).isdisjoint(PLANNED_TOOL_NAMES)
 
@@ -71,6 +72,8 @@ def test_mcp_capabilities_are_recipe_based_and_not_mandatory():
         capabilities["output_contracts"]["inspect_scene"]
         == "JSON-safe read-only scene inspection dict"
     )
+    assert "render_preview" in capabilities["supported_tools"]
+    assert capabilities["output_contracts"]["render_preview"] == "JSON-safe preview artifact dict"
 
 
 def test_mcp_apply_recipe_returns_json_safe_manifest_dict():
@@ -124,6 +127,16 @@ def test_mcp_inspect_scene_outside_blender_is_clear_failure():
     assert result["ok"] is False
     assert result["read_only"] is True
     assert result["blender_available"] is False
+    assert result["errors"]
+
+
+def test_mcp_render_preview_outside_blender_is_clear_failure(tmp_path):
+    result = render_preview(output_dir=tmp_path)
+
+    assert result["ok"] is False
+    assert result["blender_available"] is False
+    assert result["path"] is None
+    assert result["bytes"] == 0
     assert result["errors"]
 
 

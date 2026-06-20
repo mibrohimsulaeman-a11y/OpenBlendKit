@@ -16,7 +16,8 @@
 - [x] Implement checked operation runner.
 - [x] Implement guarded Blender runtime helpers.
 - [x] Implement operation manifests.
-- [ ] Add scene inspect and viewport capture.
+- [x] Add scene inspect and render preview capture.
+- [ ] Add viewport capture.
 
 ## Phase 2 — Native hard-surface recipes
 
@@ -29,7 +30,8 @@
 - [ ] Vent pattern recipe.
 - [ ] Bolt/greeble recipe.
 - [x] Preview PNG artifact for the first demo.
-- [ ] General viewport/render capture API.
+- [x] General render preview API.
+- [ ] General viewport capture API.
 - [x] Minimal manifest rollback by generated collection.
 - [ ] MCP invocation of same recipe.
 
@@ -38,6 +40,7 @@
 - [x] Controlled tool allowlist scaffold.
 - [x] In-process controlled tool wrappers for apply/validate/rollback/job result.
 - [x] Tool contract separates supported, planned, and banned tools.
+- [x] Controlled in-process inspect/render-preview loop.
 - [ ] Full MCP server process.
 - [ ] Session token.
 - [ ] Capture/validate/rollback loop through external MCP client.
