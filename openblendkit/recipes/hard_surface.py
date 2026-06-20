@@ -21,17 +21,16 @@ from openblendkit.core.blender_runtime import (
 from openblendkit.core.manifest import OperationManifest
 
 from .registry import Recipe, RecipeRegistry
+from .hard_surface_modifiers import bevel_weighted_normal
+from .hard_surface_panel import panel_cut
+from .hard_surface_patterns import bolt_pattern, vent_pattern
 from .hard_surface_primitives import (
     BEVEL_WEIGHTED_NORMAL_RECIPE_ID,
     BOLT_PATTERN_RECIPE_ID,
     CONTROL_PANEL_TILE_V2_RECIPE_ID,
     VENT_PATTERN_RECIPE_ID,
-    bevel_weighted_normal,
-    bolt_pattern,
-    control_panel_tile_v2,
-    panel_cut,
-    vent_pattern,
 )
+from .hard_surface_tiles import control_panel_tile_v2
 
 
 PANEL_CUT_RECIPE_ID = "hard_surface.panel_cut.v1"

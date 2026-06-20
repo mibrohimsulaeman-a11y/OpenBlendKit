@@ -108,3 +108,35 @@ def test_generated_collection_recipes_advertise_delete_collection_rollback():
 
 def test_supported_tool_surface_still_has_no_raw_execution_tools():
     assert BANNED_PUBLIC_TOOL_NAMES.isdisjoint(SUPPORTED_TOOL_NAMES)
+
+
+
+def test_hard_surface_recipe_handlers_are_split_by_concern():
+    from openblendkit.recipes import hard_surface_modifiers
+    from openblendkit.recipes import hard_surface_panel
+    from openblendkit.recipes import hard_surface_patterns
+    from openblendkit.recipes import hard_surface_primitives
+    from openblendkit.recipes import hard_surface_tiles
+
+    assert hard_surface_panel.panel_cut is hard_surface_primitives.panel_cut
+    assert hard_surface_patterns.vent_pattern is hard_surface_primitives.vent_pattern
+    assert hard_surface_patterns.bolt_pattern is hard_surface_primitives.bolt_pattern
+    assert (
+        hard_surface_modifiers.bevel_weighted_normal
+        is hard_surface_primitives.bevel_weighted_normal
+    )
+    assert hard_surface_tiles.control_panel_tile_v2 is hard_surface_primitives.control_panel_tile_v2
+
+
+def test_hard_surface_module_exports_remain_stable():
+    from openblendkit.recipes import hard_surface
+
+    registry = _registry()
+    for recipe_id in DRY_RUN_RECIPE_KWARGS:
+        assert registry.get(recipe_id).recipe_id == recipe_id
+
+    assert hard_surface.PANEL_CUT_RECIPE_ID == PANEL_CUT_RECIPE_ID
+    assert hard_surface.VENT_PATTERN_RECIPE_ID == VENT_PATTERN_RECIPE_ID
+    assert hard_surface.BOLT_PATTERN_RECIPE_ID == BOLT_PATTERN_RECIPE_ID
+    assert hard_surface.BEVEL_WEIGHTED_NORMAL_RECIPE_ID == BEVEL_WEIGHTED_NORMAL_RECIPE_ID
+    assert hard_surface.CONTROL_PANEL_TILE_V2_RECIPE_ID == CONTROL_PANEL_TILE_V2_RECIPE_ID

@@ -65,17 +65,18 @@ manifest.
 
 ## Current hard-surface package shape
 
-The current hard-surface layer has a stable public registration entrypoint in
-`openblendkit.recipes.hard_surface.register_hard_surface_recipes()`. The first
-primitive pack lives in `openblendkit.recipes.hard_surface_primitives`. M8B should
-split that implementation by concern before adding more target-mesh mutation:
+The hard-surface layer keeps one stable public registration entrypoint:
+`openblendkit.recipes.hard_surface.register_hard_surface_recipes()`.
+Implementation is split by concern:
 
+- `hard_surface_primitives` for shared constants, helpers, and compatibility
+  exports
 - `hard_surface_panel` for panel/cut/inset behavior
 - `hard_surface_patterns` for vent and bolt patterns
 - `hard_surface_modifiers` for bevel/weighted-normal cleanup
 - `hard_surface_tiles` for composed control-panel workflows
 
-The split must preserve recipe IDs and dry-run manifest behavior.
+The split preserves recipe IDs and dry-run manifest behavior.
 
 ## Rollback model
 
