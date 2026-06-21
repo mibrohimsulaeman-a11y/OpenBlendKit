@@ -27,7 +27,10 @@ def test_manifest_records_demo_runtime_fields():
     manifest.record_created_object("OBK_panel_base")
     manifest.record_modified_object("OBK_panel_base")
     manifest.set_metadata(blender_version="4.x", geometry="native_primitives")
-    manifest.set_rollback_hint(strategy="delete_collection", collection="OpenBlendKit_ControlPanelTile")
+    manifest.set_rollback_hint(
+        strategy="delete_collection",
+        collection="OpenBlendKit_ControlPanelTile",
+    )
 
     data = manifest.to_dict()
 

@@ -410,7 +410,10 @@ PANEL_CUT_INPUT_SCHEMA = _contract_schema(
     ),
     modes={
         "generated": "No target; creates generated panel/inset objects in a collection.",
-        "target_modifier": "target/target_object; creates a boolean cutter and non-applied modifier.",
+        "target_modifier": (
+            "target/target_object; creates a boolean cutter and non-applied "
+            "modifier."
+        ),
     },
 )
 PATTERN_INPUT_SCHEMA = _contract_schema(

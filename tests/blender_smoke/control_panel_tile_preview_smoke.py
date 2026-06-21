@@ -1,7 +1,8 @@
 """Headless Blender smoke test for control-panel preview artifact generation.
 
 Run with:
-    blender --background --factory-startup --python tests/blender_smoke/control_panel_tile_preview_smoke.py
+    blender --background --factory-startup --python \
+        tests/blender_smoke/control_panel_tile_preview_smoke.py
 """
 
 from __future__ import annotations
@@ -14,7 +15,10 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from openblendkit.recipes.hard_surface import CONTROL_PANEL_TILE_RECIPE_ID, register_hard_surface_recipes
+from openblendkit.recipes.hard_surface import (
+    CONTROL_PANEL_TILE_RECIPE_ID,
+    register_hard_surface_recipes,
+)
 from openblendkit.recipes.registry import RecipeRegistry
 
 

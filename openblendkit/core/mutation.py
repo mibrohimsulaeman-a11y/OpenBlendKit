@@ -35,7 +35,9 @@ def capture_modifier_stack(obj: Any) -> list[dict[str, Any]]:
     return stack
 
 
-def capture_modifier_snapshot(objects: list[Any] | tuple[Any, ...]) -> dict[str, list[dict[str, Any]]]:
+def capture_modifier_snapshot(
+    objects: list[Any] | tuple[Any, ...],
+) -> dict[str, list[dict[str, Any]]]:
     """Capture modifier stacks keyed by object name."""
 
     return {obj.name: capture_modifier_stack(obj) for obj in objects}

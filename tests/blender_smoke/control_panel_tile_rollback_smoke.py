@@ -1,7 +1,8 @@
 """Headless Blender smoke test for collection rollback by manifest hint.
 
 Run with:
-    blender --background --factory-startup --python tests/blender_smoke/control_panel_tile_rollback_smoke.py
+    blender --background --factory-startup --python \
+        tests/blender_smoke/control_panel_tile_rollback_smoke.py
 """
 
 from __future__ import annotations
@@ -16,7 +17,10 @@ if str(ROOT) not in sys.path:
 import bpy  # type: ignore[import-not-found]
 
 from openblendkit.core.rollback import ROLLBACK_DELETE_COLLECTION_ID, rollback_manifest
-from openblendkit.recipes.hard_surface import CONTROL_PANEL_TILE_RECIPE_ID, register_hard_surface_recipes
+from openblendkit.recipes.hard_surface import (
+    CONTROL_PANEL_TILE_RECIPE_ID,
+    register_hard_surface_recipes,
+)
 from openblendkit.recipes.registry import RecipeRegistry
 
 

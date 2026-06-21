@@ -91,7 +91,8 @@ class ControlledMCPBridge:
     ) -> dict[str, Any]:
         try:
             resolved_tool, payload, request_id = self._coerce_call(tool_name, params)
-        except Exception as exc:  # noqa: BLE001 - invalid request envelope becomes structured response
+        # Invalid request envelopes become structured responses.
+        except Exception as exc:  # noqa: BLE001
             return ToolCallResult(
                 ok=False,
                 tool="",
@@ -189,15 +190,24 @@ class ControlledMCPBridge:
         return None
 
 
-def _dispatch_runtime_info(bridge: ControlledMCPBridge, payload: dict[str, Any]) -> dict[str, Any]:
+def _dispatch_runtime_info(
+    bridge: ControlledMCPBridge,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
     return tools.runtime_info()
 
 
-def _dispatch_list_capabilities(bridge: ControlledMCPBridge, payload: dict[str, Any]) -> dict[str, Any]:
+def _dispatch_list_capabilities(
+    bridge: ControlledMCPBridge,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
     return tools.list_capabilities(bridge.registry)
 
 
-def _dispatch_apply_recipe(bridge: ControlledMCPBridge, payload: dict[str, Any]) -> dict[str, Any]:
+def _dispatch_apply_recipe(
+    bridge: ControlledMCPBridge,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
     kwargs = payload.get("kwargs", {})
     if kwargs is None:
         kwargs = {}
@@ -211,22 +221,37 @@ def _dispatch_apply_recipe(bridge: ControlledMCPBridge, payload: dict[str, Any])
     )
 
 
-def _dispatch_validate_scene(bridge: ControlledMCPBridge, payload: dict[str, Any]) -> dict[str, Any]:
+def _dispatch_validate_scene(
+    bridge: ControlledMCPBridge,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
     return tools.validate_scene(**payload)
 
 
-def _dispatch_inspect_scene(bridge: ControlledMCPBridge, payload: dict[str, Any]) -> dict[str, Any]:
+def _dispatch_inspect_scene(
+    bridge: ControlledMCPBridge,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
     return tools.inspect_scene(**payload)
 
 
-def _dispatch_render_preview(bridge: ControlledMCPBridge, payload: dict[str, Any]) -> dict[str, Any]:
+def _dispatch_render_preview(
+    bridge: ControlledMCPBridge,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
     render_payload = dict(payload)
-    if "artifact_root" not in render_payload and bridge.policy.artifact_root is not None:
+    if (
+        "artifact_root" not in render_payload
+        and bridge.policy.artifact_root is not None
+    ):
         render_payload["artifact_root"] = bridge.policy.artifact_root
     return tools.render_preview(**render_payload)
 
 
-def _dispatch_rollback_operation(bridge: ControlledMCPBridge, payload: dict[str, Any]) -> dict[str, Any]:
+def _dispatch_rollback_operation(
+    bridge: ControlledMCPBridge,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
     return tools.rollback_operation(
         payload["manifest"],
         force=bool(payload.get("force", False)),
