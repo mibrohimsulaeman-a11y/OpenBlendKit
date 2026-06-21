@@ -15,7 +15,11 @@ from openblendkit.core.mutation import (
     RESTORE_MODIFIERS_STRATEGY,
     capture_modifier_snapshot,
 )
-from openblendkit.core.rollback import COMPOSITE_STRATEGY, DELETE_COLLECTION_STRATEGY
+from openblendkit.core.rollback import (
+    COMPOSITE_STRATEGY,
+    DELETE_COLLECTION_STRATEGY,
+    LINEAGE_SOURCE_JOB_ID_KEY,
+)
 
 from .hard_surface_primitives import (
     PANEL_CUT_DEFAULTS,
@@ -35,7 +39,25 @@ from .hard_surface_primitives import (
 
 PANEL_CUT_BOOLEAN_MODIFIER = "OBK_panel_cut_boolean"
 PANEL_CUT_CUTTER_OBJECT = "OBK_panel_cut_cutter"
+PANEL_CUT_LINEAGE_OBJECT_KEY = "openblendkit_panel_cut_boolean_source_job_id"
 SUPPORTED_PANEL_CUT_AXES = frozenset({"X", "Y", "Z"})
+
+
+def _set_lineage_marker(
+    data_block: Any,
+    manifest: OperationManifest,
+    *,
+    key: str = LINEAGE_SOURCE_JOB_ID_KEY,
+) -> None:
+    try:
+        data_block[key] = manifest.job_id
+        data_block["openblendkit_operation"] = manifest.operation
+    except Exception as exc:  # noqa: BLE001 - some Blender data-blocks may reject ID props
+        manifest.record_event(
+            "lineage_marker_skipped",
+            data_block=getattr(data_block, "name", repr(data_block)),
+            error=f"{type(exc).__name__}: {exc}",
+        )
 
 
 def _resolve_target_name(target: str | None, target_object: str | None) -> str | None:
@@ -178,6 +200,10 @@ def _create_target_panel_cut(
         raise ValueError(f"target_object must be a mesh object: {target_object}")
 
     modifier_snapshot = capture_modifier_snapshot([target])
+    try:
+        previous_lineage_job_id = target.get(PANEL_CUT_LINEAGE_OBJECT_KEY)
+    except Exception:
+        previous_lineage_job_id = None
     collection = _get_or_create_collection(
         collection_name,
         replace_collection=replace_collection,
@@ -198,6 +224,9 @@ def _create_target_panel_cut(
     boolean.object = cutter
     if hasattr(boolean, "solver"):
         boolean.solver = "FAST"
+    _set_lineage_marker(boolean, manifest)
+    _set_lineage_marker(cutter, manifest)
+    _set_lineage_marker(target, manifest, key=PANEL_CUT_LINEAGE_OBJECT_KEY)
 
     manifest.record_created_object(cutter.name)
     manifest.record_modified_object(target.name)
@@ -207,6 +236,18 @@ def _create_target_panel_cut(
             {
                 "strategy": RESTORE_MODIFIERS_STRATEGY,
                 "modifier_snapshot": modifier_snapshot,
+                "lineage": {
+                    "object": target.name,
+                    "modifier": PANEL_CUT_BOOLEAN_MODIFIER,
+                    "source_job_id": manifest.job_id,
+                    "object_marker": PANEL_CUT_LINEAGE_OBJECT_KEY,
+                },
+                "post_restore_lineage": {
+                    "object": target.name,
+                    "modifier": PANEL_CUT_BOOLEAN_MODIFIER,
+                    "source_job_id": previous_lineage_job_id,
+                    "object_marker": PANEL_CUT_LINEAGE_OBJECT_KEY,
+                },
             },
             {
                 "strategy": DELETE_COLLECTION_STRATEGY,

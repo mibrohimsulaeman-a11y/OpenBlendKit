@@ -34,12 +34,12 @@ blender --background --factory-startup --python tests/blender_smoke/panel_cut_sm
 | --- | --- |
 | MCP optional | Runtime and capability reports state that MCP is not required. |
 | No raw execution | Raw Python, raw shell, and arbitrary `bpy` execution are not supported. |
-| Supported tools | Supported list matches implemented callables and bridge dispatch cases. |
-| Planned tools | Planned names are reserved but not exposed through the bridge. |
+| Supported tools | Supported list matches implemented callables, schemas, and bridge dispatch cases. |
+| Planned tools | Planned names are reserved and rejected by the bridge unless policy explicitly enables them. |
 | Recipe IDs | Registry exposes only valid lowercase dotted IDs ending in `.vN`. |
 | Manifest output | Mutation and dry-run recipes return JSON-safe manifest payloads. |
 | Artifact boundary | Generated artifacts resolve through controlled path and filename helpers. |
-| Rollback honesty | Rollback hints advertise only implemented strategies. |
+| Rollback honesty | Rollback hints advertise only implemented strategies; composite rollback is bounded and partial failure is explicit. |
 | Blender mutation | Any new Blender data mutation path has a headless smoke test. |
 
 ## Current supported MCP-style tools

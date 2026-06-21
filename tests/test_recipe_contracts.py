@@ -165,3 +165,16 @@ def test_panel_cut_rejects_destructive_apply_until_mesh_snapshot_exists():
             apply=True,
             dry_run=True,
         )
+
+
+def test_registered_recipe_summaries_include_contract_metadata():
+    summaries = _registry().list_summaries()
+
+    for summary in summaries:
+        assert isinstance(summary["input_schema"], dict)
+        assert isinstance(summary["mutation_kind"], str)
+        assert isinstance(summary["rollback_strategies"], list)
+        assert isinstance(summary["requires_blender"], bool)
+    panel = next(summary for summary in summaries if summary["recipe_id"] == PANEL_CUT_RECIPE_ID)
+    assert panel["mutation_kind"] == "creates_generated_collection_or_adds_target_modifier"
+    assert "composite" in panel["rollback_strategies"]

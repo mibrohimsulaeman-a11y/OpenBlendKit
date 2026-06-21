@@ -132,3 +132,69 @@ def test_composite_rollback_runs_modifier_and_collection_steps(monkeypatch):
         if event["type"].startswith("rollback_step")
     ]
     assert step_events == ["rollback_step_completed", "rollback_step_completed"]
+
+
+def test_composite_rollback_rejects_too_many_steps():
+    source = OperationManifest(operation="hard_surface.panel_cut.v1")
+    source.set_rollback_hint(
+        strategy=COMPOSITE_STRATEGY,
+        steps=[
+            {"strategy": DELETE_COLLECTION_STRATEGY, "collection": f"c{i}"}
+            for i in range(9)
+        ],
+    )
+
+    with pytest.raises(ValueError, match="max composite rollback step count"):
+        rollback_manifest(source)
+
+
+def test_composite_rollback_rejects_invalid_step_shape():
+    source = OperationManifest(operation="hard_surface.panel_cut.v1")
+    source.set_rollback_hint(strategy=COMPOSITE_STRATEGY, steps=["not-a-mapping"])
+
+    with pytest.raises(ValueError, match="entries must be mappings"):
+        rollback_manifest(source)
+
+
+def test_composite_rollback_records_partial_failure(monkeypatch):
+    restored_snapshots: list[dict[str, list[dict[str, object]]]] = []
+
+    def fake_restore_modifier_snapshot(snapshot):
+        restored_snapshots.append(snapshot)
+        return sorted(snapshot)
+
+    def fake_delete_collection_with_objects(name: str) -> bool:
+        raise RuntimeError("delete failed")
+
+    monkeypatch.setattr(
+        "openblendkit.core.rollback.restore_modifier_snapshot",
+        fake_restore_modifier_snapshot,
+    )
+    monkeypatch.setattr(
+        "openblendkit.core.rollback.delete_collection_with_objects",
+        fake_delete_collection_with_objects,
+    )
+
+    snapshot = {"OBK_target": []}
+    source = OperationManifest(operation="hard_surface.panel_cut.v1")
+    source.set_rollback_hint(
+        strategy=COMPOSITE_STRATEGY,
+        steps=[
+            {
+                "strategy": RESTORE_MODIFIERS_STRATEGY,
+                "modifier_snapshot": snapshot,
+            },
+            {
+                "strategy": DELETE_COLLECTION_STRATEGY,
+                "collection": "OpenBlendKit_PanelCutCutter",
+            },
+        ],
+    )
+
+    rollback = rollback_manifest(source)
+
+    assert rollback.status == "partial"
+    assert rollback.metadata["completed_steps"] == 1
+    assert rollback.metadata["failed_step"] == 2
+    assert restored_snapshots == [snapshot]
+    assert any(event["type"] == "rollback_step_failed" for event in rollback.events)

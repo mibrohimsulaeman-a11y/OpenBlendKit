@@ -52,20 +52,28 @@ overclaim planned functions as callable. `apply_recipe()` and
 `rollback_operation()` return JSON-safe `OperationManifest.to_dict()` payloads,
 and `validate_scene()` returns a JSON-safe validation dictionary.
 
+## Tool schema contract
+
+Every supported tool has a schema in `TOOL_SCHEMAS`. Public bridge calls reject
+unknown top-level params. Recipe-specific parameters for `apply_recipe` must be
+nested under `kwargs` so the bridge contract stays explicit.
+
 ## M4A scene inspection contract
 
 `inspect_scene(collection_name=None)` requires Blender at execution time and
 does not mutate Blender data. Its output includes scene metadata, collections,
-objects, object modifiers, materials, cameras, lights, counts, and explicit
-errors when Blender or a requested collection is unavailable.
+objects, object modifiers, materials, cameras, lights, counts, resource-limit
+metadata, `truncated` status, and explicit errors when Blender or a requested
+collection is unavailable.
 
 ## M4B render preview contract
 
 `render_preview(output_dir, filename="preview.png", resolution_x=960,
 resolution_y=540)` requires Blender at execution time and renders the
 active scene camera to one controlled PNG artifact. The filename must be a
-single `.png` basename; `capture_viewport` remains planned because viewport
-capture is more context-sensitive.
+single `.png` basename and resolution is bounded by the public preview limits;
+`capture_viewport` remains planned because viewport capture is more
+context-sensitive.
 
 ## Recipe pack contract
 
@@ -75,7 +83,9 @@ vent, bolt, cleanup, and composed control-panel v2. MCP remains optional.
 ## M7 bridge contract
 
 `openblendkit.mcp.bridge.ControlledMCPBridge` is a dependency-free in-process
-dispatcher over the supported tool list and returns JSON-safe result envelopes.
+dispatcher over the supported tool list. It validates tool schemas, rejects
+unknown public params, supports request envelopes with optional `request_id`,
+and returns structured JSON-safe response envelopes.
 
 ## Rule
 

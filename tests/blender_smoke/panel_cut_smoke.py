@@ -56,8 +56,18 @@ def main() -> None:
     assert second.status == "completed", second.errors
     assert _modifier_names(target).count("OBK_panel_cut_boolean") == 1
 
-    rollback = rollback_manifest(first)
+    stale_rollback = rollback_manifest(first)
+    assert stale_rollback.status == "failed", stale_rollback.errors
+    assert stale_rollback.errors
+    assert "lineage mismatch" in stale_rollback.errors[-1]
+    assert "OBK_panel_cut_boolean" in _modifier_names(target)
+
+    rollback = rollback_manifest(second)
     assert rollback.status == "completed", rollback.errors
+    assert "OBK_panel_cut_boolean" in _modifier_names(target)
+
+    first_after_second = rollback_manifest(first)
+    assert first_after_second.status == "completed", first_after_second.errors
     assert "OBK_panel_cut_boolean" not in _modifier_names(target)
     assert bpy.data.collections.get("OpenBlendKit_PanelCutCutter") is None
 

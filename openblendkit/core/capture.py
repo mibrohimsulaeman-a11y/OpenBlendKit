@@ -12,15 +12,19 @@ from .blender_runtime import require_bpy
 DEFAULT_PREVIEW_FILENAME = "preview.png"
 DEFAULT_PREVIEW_RESOLUTION_X = 960
 DEFAULT_PREVIEW_RESOLUTION_Y = 540
+MAX_PREVIEW_RESOLUTION_X = 4096
+MAX_PREVIEW_RESOLUTION_Y = 4096
 
 
-def _validate_resolution(name: str, value: int) -> int:
+def _validate_resolution(name: str, value: int, *, maximum: int) -> int:
     try:
         resolved = int(value)
     except (TypeError, ValueError) as exc:
         raise ValueError(f"{name} must be an integer.") from exc
     if resolved <= 0:
         raise ValueError(f"{name} must be positive.")
+    if resolved > maximum:
+        raise ValueError(f"{name} must be <= {maximum}.")
     return resolved
 
 
@@ -95,8 +99,16 @@ def render_preview(
     the filename.
     """
 
-    resolved_x = _validate_resolution("resolution_x", resolution_x)
-    resolved_y = _validate_resolution("resolution_y", resolution_y)
+    resolved_x = _validate_resolution(
+        "resolution_x",
+        resolution_x,
+        maximum=MAX_PREVIEW_RESOLUTION_X,
+    )
+    resolved_y = _validate_resolution(
+        "resolution_y",
+        resolution_y,
+        maximum=MAX_PREVIEW_RESOLUTION_Y,
+    )
     path = _preview_path(output_dir, filename, artifact_root=artifact_root)
     bpy = require_bpy()
 

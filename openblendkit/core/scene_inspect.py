@@ -7,6 +7,10 @@ from typing import Any
 from .blender_runtime import require_bpy
 
 
+DEFAULT_MAX_OBJECTS = 512
+DEFAULT_MAX_COLLECTIONS = 128
+
+
 def _name(data_block: Any | None) -> str | None:
     if data_block is None:
         return None
@@ -30,6 +34,16 @@ def _int_or_none(value: Any) -> int | None:
         return int(value)
     except (TypeError, ValueError):
         return None
+
+
+def _positive_limit(name: str, value: int) -> int:
+    try:
+        resolved = int(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must be an integer.") from exc
+    if resolved <= 0:
+        raise ValueError(f"{name} must be positive.")
+    return resolved
 
 
 def _vector(value: Any) -> list[float]:
@@ -72,11 +86,19 @@ def _object_material_names(obj: Any) -> list[str]:
 
 def _object_collection_names(obj: Any) -> list[str]:
     collection_names = (_name(collection) for collection in getattr(obj, "users_collection", []))
-    return [name for name in collection_names if name]
+    return sorted(name for name in collection_names if name)
 
 
-def _object_info(obj: Any) -> dict[str, Any]:
+def _object_info(
+    obj: Any,
+    *,
+    include_materials: bool,
+    include_modifiers: bool,
+) -> dict[str, Any]:
     data = getattr(obj, "data", None)
+    modifiers = []
+    if include_modifiers:
+        modifiers = [_modifier_info(modifier) for modifier in getattr(obj, "modifiers", [])]
     return {
         "name": _name(obj),
         "type": str(getattr(obj, "type", "")),
@@ -86,8 +108,8 @@ def _object_info(obj: Any) -> dict[str, Any]:
         "scale": _vector(getattr(obj, "scale", [])),
         "dimensions": _vector(getattr(obj, "dimensions", [])),
         "matrix_world": _matrix_flat(getattr(obj, "matrix_world", [])),
-        "materials": _object_material_names(obj),
-        "modifiers": [_modifier_info(modifier) for modifier in getattr(obj, "modifiers", [])],
+        "materials": _object_material_names(obj) if include_materials else [],
+        "modifiers": modifiers,
         "collections": _object_collection_names(obj),
         "hide_viewport": bool(getattr(obj, "hide_viewport", False)),
         "hide_render": bool(getattr(obj, "hide_render", False)),
@@ -140,12 +162,41 @@ def _scene_info(bpy: Any) -> dict[str, Any]:
     }
 
 
-def _blank_result(collection_name: str | None) -> dict[str, Any]:
+def _blank_counts() -> dict[str, int]:
+    return {
+        "collections": 0,
+        "objects": 0,
+        "materials": 0,
+        "cameras": 0,
+        "lights": 0,
+        "total_collections": 0,
+        "total_objects": 0,
+        "total_materials": 0,
+        "total_cameras": 0,
+        "total_lights": 0,
+    }
+
+
+def _blank_result(
+    collection_name: str | None,
+    *,
+    max_objects: int,
+    max_collections: int,
+    include_materials: bool,
+    include_modifiers: bool,
+) -> dict[str, Any]:
     return {
         "ok": False,
         "read_only": True,
         "blender_available": False,
         "collection_filter": collection_name,
+        "limits": {
+            "max_objects": max_objects,
+            "max_collections": max_collections,
+            "include_materials": include_materials,
+            "include_modifiers": include_modifiers,
+        },
+        "truncated": False,
         "scene": None,
         "collections": [],
         "objects": [],
@@ -153,13 +204,7 @@ def _blank_result(collection_name: str | None) -> dict[str, Any]:
         "materials": [],
         "cameras": [],
         "lights": [],
-        "counts": {
-            "collections": 0,
-            "objects": 0,
-            "materials": 0,
-            "cameras": 0,
-            "lights": 0,
-        },
+        "counts": _blank_counts(),
         "errors": [],
     }
 
@@ -168,7 +213,18 @@ def _objects_for_collection(collection: Any) -> list[Any]:
     return sorted(list(collection.objects), key=lambda obj: obj.name)
 
 
-def inspect_scene(*, collection_name: str | None = None) -> dict[str, Any]:
+def _truncate(items: list[Any], maximum: int) -> tuple[list[Any], bool]:
+    return items[:maximum], len(items) > maximum
+
+
+def inspect_scene(
+    *,
+    collection_name: str | None = None,
+    max_objects: int = DEFAULT_MAX_OBJECTS,
+    max_collections: int = DEFAULT_MAX_COLLECTIONS,
+    include_materials: bool = True,
+    include_modifiers: bool = True,
+) -> dict[str, Any]:
     """Return a JSON-safe, read-only summary of the active Blender scene.
 
     The function intentionally uses Blender data-block reads only. It does not
@@ -176,7 +232,15 @@ def inspect_scene(*, collection_name: str | None = None) -> dict[str, Any]:
     artifacts.
     """
 
-    result = _blank_result(collection_name)
+    resolved_max_objects = _positive_limit("max_objects", max_objects)
+    resolved_max_collections = _positive_limit("max_collections", max_collections)
+    result = _blank_result(
+        collection_name,
+        max_objects=resolved_max_objects,
+        max_collections=resolved_max_collections,
+        include_materials=bool(include_materials),
+        include_modifiers=bool(include_modifiers),
+    )
     try:
         bpy = require_bpy()
     except RuntimeError as exc:
@@ -191,31 +255,56 @@ def inspect_scene(*, collection_name: str | None = None) -> dict[str, Any]:
             result["scene"] = _scene_info(bpy)
             result["errors"].append(f"Collection not found: {collection_name}")
             return result
-        collections = [collection]
-        objects = _objects_for_collection(collection)
+        all_collections = [collection]
+        all_objects = _objects_for_collection(collection)
     else:
-        collections = sorted(list(bpy.data.collections), key=lambda item: item.name)
-        objects = sorted(list(bpy.data.objects), key=lambda item: item.name)
+        all_collections = sorted(list(bpy.data.collections), key=lambda item: item.name)
+        all_objects = sorted(list(bpy.data.objects), key=lambda item: item.name)
 
+    collections, collections_truncated = _truncate(all_collections, resolved_max_collections)
+    objects, objects_truncated = _truncate(all_objects, resolved_max_objects)
     object_names = {obj.name for obj in objects}
-    materials = sorted(
-        {
-            material.name: material
-            for obj in objects
-            for material in getattr(getattr(obj, "data", None), "materials", [])
-            if material is not None
-        }.values(),
-        key=lambda item: item.name,
-    )
+    materials = []
+    if include_materials:
+        materials = sorted(
+            {
+                material.name: material
+                for obj in objects
+                for material in getattr(getattr(obj, "data", None), "materials", [])
+                if material is not None
+            }.values(),
+            key=lambda item: item.name,
+        )
     cameras = [obj for obj in objects if getattr(obj, "type", "") == "CAMERA"]
     lights = [obj for obj in objects if getattr(obj, "type", "") == "LIGHT"]
+
+    all_materials = []
+    if include_materials:
+        all_materials = sorted(
+            {
+                material.name: material
+                for obj in all_objects
+                for material in getattr(getattr(obj, "data", None), "materials", [])
+                if material is not None
+            }.values(),
+            key=lambda item: item.name,
+        )
+    all_cameras = [obj for obj in all_objects if getattr(obj, "type", "") == "CAMERA"]
+    all_lights = [obj for obj in all_objects if getattr(obj, "type", "") == "LIGHT"]
 
     result.update(
         {
             "ok": True,
             "scene": _scene_info(bpy),
             "collections": [_collection_info(collection) for collection in collections],
-            "objects": [_object_info(obj) for obj in objects],
+            "objects": [
+                _object_info(
+                    obj,
+                    include_materials=bool(include_materials),
+                    include_modifiers=bool(include_modifiers),
+                )
+                for obj in objects
+            ],
             "materials": [_material_info(material) for material in materials],
             "cameras": [_camera_info(camera) for camera in cameras],
             "lights": [_light_info(light) for light in lights],
@@ -225,8 +314,14 @@ def inspect_scene(*, collection_name: str | None = None) -> dict[str, Any]:
                 "materials": len(materials),
                 "cameras": len(cameras),
                 "lights": len(lights),
+                "total_collections": len(all_collections),
+                "total_objects": len(all_objects),
+                "total_materials": len(all_materials),
+                "total_cameras": len(all_cameras),
+                "total_lights": len(all_lights),
             },
             "object_names": sorted(object_names),
+            "truncated": collections_truncated or objects_truncated,
         }
     )
     return result

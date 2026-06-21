@@ -7,6 +7,7 @@ in-process contract layer, not a full MCP server.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,7 @@ from openblendkit.core.blender_runtime import get_blender_version, require_bpy
 from openblendkit.core.capture import render_preview as render_preview_artifact
 from openblendkit.core.manifest import OperationManifest
 from openblendkit.core.rollback import rollback_manifest
+from openblendkit.core.safety import SafetyPolicy
 from openblendkit.core.scene_inspect import inspect_scene as inspect_blender_scene
 from openblendkit.recipes.registry import RecipeRegistry
 
@@ -44,6 +46,99 @@ BANNED_PUBLIC_TOOL_NAMES = {
     "eval_bpy",
     "run_shell",
 }
+
+
+@dataclass(frozen=True, slots=True)
+class ToolSchema:
+    """Minimal public parameter contract for a controlled in-process tool."""
+
+    required_keys: tuple[str, ...] = ()
+    optional_keys: tuple[str, ...] = ()
+    max_string_length: int = 2048
+
+    def validate(self, tool_name: str, params: Mapping[str, Any]) -> dict[str, Any]:
+        if not isinstance(params, Mapping):
+            raise TypeError("Tool params must be a mapping.")
+        payload = dict(params)
+        allowed = set(self.required_keys).union(self.optional_keys)
+        missing = sorted(key for key in self.required_keys if key not in payload)
+        if missing:
+            raise ValueError(f"{tool_name} missing required params: {missing}")
+        unknown = sorted(key for key in payload if key not in allowed)
+        if unknown:
+            raise ValueError(f"{tool_name} received unknown params: {unknown}")
+        for key, value in payload.items():
+            _check_string_lengths(value, path=key, maximum=self.max_string_length)
+        return payload
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "required": list(self.required_keys),
+            "optional": list(self.optional_keys),
+            "unknown_keys": "rejected",
+            "max_string_length": self.max_string_length,
+        }
+
+
+TOOL_SCHEMAS: dict[str, ToolSchema] = {
+    "runtime_info": ToolSchema(),
+    "list_capabilities": ToolSchema(),
+    "apply_recipe": ToolSchema(required_keys=("recipe_id",), optional_keys=("kwargs",)),
+    "validate_scene": ToolSchema(optional_keys=("collection_name", "required_objects")),
+    "inspect_scene": ToolSchema(
+        optional_keys=(
+            "collection_name",
+            "max_objects",
+            "max_collections",
+            "include_materials",
+            "include_modifiers",
+        )
+    ),
+    "render_preview": ToolSchema(
+        required_keys=("output_dir",),
+        optional_keys=("filename", "resolution_x", "resolution_y", "artifact_root"),
+    ),
+    "rollback_operation": ToolSchema(required_keys=("manifest",), optional_keys=("force",)),
+    "job_result": ToolSchema(optional_keys=("result",)),
+}
+
+
+def _check_schema_sync() -> None:
+    supported = set(SUPPORTED_TOOL_NAMES)
+    schemas = set(TOOL_SCHEMAS)
+    if supported != schemas:
+        missing = sorted(supported - schemas)
+        extra = sorted(schemas - supported)
+        raise AssertionError(f"Tool schema mismatch. missing={missing} extra={extra}")
+
+
+def _check_string_lengths(value: Any, *, path: str, maximum: int) -> None:
+    if isinstance(value, str):
+        if len(value) > maximum:
+            raise ValueError(f"{path} exceeds max string length: {maximum}")
+        return
+    if isinstance(value, Mapping):
+        for key, item in value.items():
+            _check_string_lengths(str(key), path=f"{path}.<key>", maximum=maximum)
+            _check_string_lengths(item, path=f"{path}.{key}", maximum=maximum)
+        return
+    if isinstance(value, (list, tuple, set, frozenset)):
+        for index, item in enumerate(value):
+            _check_string_lengths(item, path=f"{path}[{index}]", maximum=maximum)
+
+
+def validate_tool_params(tool_name: str, params: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Validate and normalize public tool params before dispatch."""
+
+    try:
+        schema = TOOL_SCHEMAS[tool_name]
+    except KeyError as exc:
+        raise KeyError(f"No tool schema registered for: {tool_name}") from exc
+    return schema.validate(tool_name, params or {})
+
+
+def tool_schema_contracts() -> dict[str, dict[str, Any]]:
+    return {tool_name: schema.to_dict() for tool_name, schema in sorted(TOOL_SCHEMAS.items())}
 
 
 def _json_safe(value: Any) -> Any:
@@ -106,6 +201,7 @@ def assert_no_raw_execution_tools(
 
 
 assert_no_raw_execution_tools()
+_check_schema_sync()
 
 
 def runtime_info() -> dict[str, Any]:
@@ -136,6 +232,7 @@ def list_capabilities(registry: RecipeRegistry) -> dict[str, Any]:
         "supported_tools": list(SUPPORTED_TOOL_NAMES),
         "planned_tools": list(PLANNED_TOOL_NAMES),
         "banned_tools": sorted(BANNED_PUBLIC_TOOL_NAMES),
+        "tool_schemas": tool_schema_contracts(),
         "recipe_ids": registry.list_ids(),
         "recipes": registry.list_summaries(),
         "raw_python_execution": False,
@@ -151,10 +248,25 @@ def list_capabilities(registry: RecipeRegistry) -> dict[str, Any]:
     }
 
 
-def inspect_scene(*, collection_name: str | None = None) -> dict[str, Any]:
+def inspect_scene(
+    *,
+    collection_name: str | None = None,
+    max_objects: int = 512,
+    max_collections: int = 128,
+    include_materials: bool = True,
+    include_modifiers: bool = True,
+) -> dict[str, Any]:
     """Inspect the active Blender scene without mutating data."""
 
-    return _json_safe(inspect_blender_scene(collection_name=collection_name))
+    return _json_safe(
+        inspect_blender_scene(
+            collection_name=collection_name,
+            max_objects=max_objects,
+            max_collections=max_collections,
+            include_materials=include_materials,
+            include_modifiers=include_modifiers,
+        )
+    )
 
 
 def render_preview(
@@ -201,20 +313,30 @@ def render_preview(
     return _json_safe(result)
 
 
-def apply_recipe(registry: RecipeRegistry, recipe_id: str, **kwargs: Any) -> dict[str, Any]:
+def apply_recipe(
+    registry: RecipeRegistry,
+    recipe_id: str,
+    *,
+    policy: SafetyPolicy | None = None,
+    **kwargs: Any,
+) -> dict[str, Any]:
     """Apply a registered recipe and return a JSON-safe manifest dict."""
 
-    result = registry.apply(recipe_id, **kwargs)
+    result = registry.apply(recipe_id, policy=policy, **kwargs)
     if isinstance(result, OperationManifest):
         return result.to_dict()
     return {"operation": recipe_id, "status": "completed", "result": _json_safe(result)}
 
 
-def rollback_operation(manifest_or_dict: OperationManifest | Mapping[str, Any]) -> dict[str, Any]:
+def rollback_operation(
+    manifest_or_dict: OperationManifest | Mapping[str, Any],
+    *,
+    force: bool = False,
+) -> dict[str, Any]:
     """Rollback a manifest using the controlled core rollback implementation."""
 
     manifest = _coerce_manifest(manifest_or_dict)
-    return rollback_manifest(manifest).to_dict()
+    return rollback_manifest(manifest, force=force).to_dict()
 
 
 def validate_scene(

@@ -43,3 +43,8 @@ def test_render_preview_rejects_absolute_output_dir_outside_artifact_root(tmp_pa
             output_dir=outside,
             artifact_root=tmp_path,
         )
+
+
+def test_render_preview_rejects_excessive_resolution(tmp_path):
+    with pytest.raises(ValueError, match="resolution_x must be <="):
+        render_preview(output_dir=tmp_path, resolution_x=999999)

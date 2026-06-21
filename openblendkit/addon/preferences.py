@@ -6,6 +6,10 @@ status only, not as a full modeling UI.
 
 from __future__ import annotations
 
+from pathlib import Path
+
+from openblendkit.core.safety import SafetyPolicy
+
 try:  # pragma: no cover - only available inside Blender
     import bpy
 except Exception:  # pragma: no cover - importable outside Blender
@@ -14,6 +18,34 @@ except Exception:  # pragma: no cover - importable outside Blender
 
 _CLASSES: list[type] = []
 _REGISTERED_CLASSES: list[type] = []
+
+
+STRICT_SAFETY_MODE = "STRICT"
+TRUSTED_SAFETY_MODE = "TRUSTED"
+
+
+def build_safety_policy(
+    *,
+    project_root: str | Path | None = None,
+    safety_mode: str = STRICT_SAFETY_MODE,
+) -> SafetyPolicy:
+    root = Path(project_root).expanduser() if project_root else None
+    artifact_root = root / ".openblendkit" / "artifacts" if root is not None else None
+    trusted = safety_mode == TRUSTED_SAFETY_MODE
+    return SafetyPolicy(
+        project_root=root,
+        artifact_root=artifact_root,
+        allow_raw_python=False,
+        allow_planned_tools=False,
+        allow_unlisted_operations=trusted,
+    )
+
+
+def policy_from_preferences(preferences: object) -> SafetyPolicy:
+    return build_safety_policy(
+        project_root=getattr(preferences, "project_root", "") or None,
+        safety_mode=str(getattr(preferences, "safety_mode", STRICT_SAFETY_MODE)),
+    )
 
 
 if bpy is not None:  # pragma: no cover - Blender runtime only

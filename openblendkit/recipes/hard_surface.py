@@ -378,6 +378,82 @@ def control_panel_tile(
     return manifest
 
 
+def _contract_schema(
+    *,
+    optional: tuple[str, ...],
+    required: tuple[str, ...] = (),
+    modes: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    return {
+        "required": list(required),
+        "optional": list(optional),
+        "unknown_keys": "rejected by recipe signature",
+        "modes": modes or {},
+    }
+
+
+PANEL_CUT_INPUT_SCHEMA = _contract_schema(
+    optional=(
+        "target",
+        "target_object",
+        "width",
+        "height",
+        "depth",
+        "inset_margin",
+        "location",
+        "axis",
+        "apply",
+        "collection_name",
+        "replace_collection",
+        "dry_run",
+        "output_dir",
+    ),
+    modes={
+        "generated": "No target; creates generated panel/inset objects in a collection.",
+        "target_modifier": "target/target_object; creates a boolean cutter and non-applied modifier.",
+    },
+)
+PATTERN_INPUT_SCHEMA = _contract_schema(
+    optional=(
+        "width",
+        "height",
+        "depth",
+        "count",
+        "radius",
+        "location",
+        "collection_name",
+        "replace_collection",
+        "dry_run",
+        "output_dir",
+    )
+)
+MODIFIER_CLEANUP_INPUT_SCHEMA = _contract_schema(
+    optional=(
+        "collection_name",
+        "object_names",
+        "bevel_amount",
+        "bevel_segments",
+        "dry_run",
+        "output_dir",
+    )
+)
+CONTROL_PANEL_TILE_INPUT_SCHEMA = _contract_schema(
+    optional=(
+        "width",
+        "height",
+        "depth",
+        "vent_count",
+        "bolt_count",
+        "collection_name",
+        "output_dir",
+        "save_blend",
+        "render_preview",
+        "artifact_root",
+        "dry_run",
+    )
+)
+
+
 def register_hard_surface_recipes(registry: RecipeRegistry) -> None:
     registry.register(
         Recipe(
@@ -388,6 +464,10 @@ def register_hard_surface_recipes(registry: RecipeRegistry) -> None:
             ),
             handler=panel_cut,
             tags=("hard_surface", "panel", "primitive"),
+            input_schema=PANEL_CUT_INPUT_SCHEMA,
+            mutation_kind="creates_generated_collection_or_adds_target_modifier",
+            rollback_strategies=("delete_collection", "composite"),
+            requires_blender=True,
         )
     )
     registry.register(
@@ -397,6 +477,10 @@ def register_hard_surface_recipes(registry: RecipeRegistry) -> None:
             description="Generated native vent/slat pattern primitive.",
             handler=vent_pattern,
             tags=("hard_surface", "vent", "primitive"),
+            input_schema=PATTERN_INPUT_SCHEMA,
+            mutation_kind="creates_generated_collection",
+            rollback_strategies=("delete_collection",),
+            requires_blender=True,
         )
     )
     registry.register(
@@ -406,6 +490,10 @@ def register_hard_surface_recipes(registry: RecipeRegistry) -> None:
             description="Generated native bolt/greeble placement primitive.",
             handler=bolt_pattern,
             tags=("hard_surface", "bolt", "primitive"),
+            input_schema=PATTERN_INPUT_SCHEMA,
+            mutation_kind="creates_generated_collection",
+            rollback_strategies=("delete_collection",),
+            requires_blender=True,
         )
     )
     registry.register(
@@ -415,6 +503,10 @@ def register_hard_surface_recipes(registry: RecipeRegistry) -> None:
             description="Idempotent bevel and weighted-normal modifier cleanup recipe.",
             handler=bevel_weighted_normal,
             tags=("hard_surface", "modifiers", "cleanup"),
+            input_schema=MODIFIER_CLEANUP_INPUT_SCHEMA,
+            mutation_kind="modifies_existing_objects",
+            rollback_strategies=(),
+            requires_blender=True,
         )
     )
     registry.register(
@@ -424,6 +516,10 @@ def register_hard_surface_recipes(registry: RecipeRegistry) -> None:
             description="Native Blender hard-surface control-panel tile demo recipe.",
             handler=control_panel_tile,
             tags=("hard_surface", "control_panel", "demo"),
+            input_schema=CONTROL_PANEL_TILE_INPUT_SCHEMA,
+            mutation_kind="creates_generated_collection",
+            rollback_strategies=("delete_collection",),
+            requires_blender=True,
         )
     )
     registry.register(
@@ -433,5 +529,9 @@ def register_hard_surface_recipes(registry: RecipeRegistry) -> None:
             description="Composed control-panel tile built from reusable primitive recipes.",
             handler=control_panel_tile_v2,
             tags=("hard_surface", "control_panel", "composition"),
+            input_schema=CONTROL_PANEL_TILE_INPUT_SCHEMA,
+            mutation_kind="creates_generated_collection_composition",
+            rollback_strategies=("delete_collection",),
+            requires_blender=True,
         )
     )

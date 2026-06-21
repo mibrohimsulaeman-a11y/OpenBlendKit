@@ -44,7 +44,8 @@ demo from a clean Blender scene:
 
 Current recipes:
 
-- `hard_surface.panel_cut.v1` — generated panel/inset primitive.
+- `hard_surface.panel_cut.v1` — generated panel/inset primitive and controlled
+  target-object boolean modifier workflow with `apply=False`.
 - `hard_surface.vent_pattern.v1` — generated vent/slat primitive.
 - `hard_surface.bolt_pattern.v1` — generated bolt placement primitive.
 - `hard_surface.bevel_weighted_normal.v1` — modifier cleanup recipe for mesh
@@ -81,8 +82,8 @@ OpenBlendKit recipes. It does not require MCP, paid add-ons, or raw Python
 execution tools. Controlled artifacts use `openblendkit.core.artifacts`.
 Generated collections can be rolled back by passing the operation manifest to
 `openblendkit.core.rollback.rollback_manifest()`. Current rollback support is
-explicitly scoped to `delete_collection` and `restore_modifiers`; it is not a
-full scene transaction engine. The generated files are written under:
+explicitly scoped to `delete_collection`, `restore_modifiers`, and bounded
+`composite` rollback plans; it is not a full scene transaction engine. The generated files are written under:
 
 ```text
 demo_outputs/control_panel_tile/
@@ -127,9 +128,10 @@ tests/         non-Blender unit tests and Blender smoke scripts
 ## Controlled MCP-style tools
 
 `openblendkit.mcp.tools` exposes in-process controlled tool functions for
-capability listing, recipe application, scene validation, rollback, and simple
-job-result formatting. Capability output separates supported, planned, and
-banned tools. This is not a full MCP server yet, and it does not expose raw
+capability listing, recipe application, scene validation, scene inspection,
+render preview, rollback, and simple job-result formatting. Capability output
+separates supported, planned, and banned tools and reports schema/recipe
+contracts. This is not a full MCP server yet, and it does not expose raw
 Python, shell, or arbitrary `bpy` execution tools.
 
 ## Development
@@ -164,6 +166,7 @@ Viewport capture remains planned; see `docs/VIEWPORT_CAPTURE.md`.
 
 ## Evaluator docs and examples
 
+- `docs/MILESTONES.md` for the canonical M1-M7 milestone taxonomy.
 - `docs/GETTING_STARTED.md` for local setup and first commands.
 - `docs/SECURITY_MODEL.md` for execution, artifact, and rollback boundaries.
 - `docs/RELEASE_CHECKLIST.md` for pre-release contract checks.

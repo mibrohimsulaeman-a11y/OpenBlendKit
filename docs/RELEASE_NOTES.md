@@ -66,6 +66,20 @@ Status: pre-alpha Founder R&D checkpoint.
 - Added dry-run recipe, controlled bridge, render-preview, and panel-cut examples.
 - Kept docs explicit about pre-alpha status and unsupported raw execution paths.
 
+
+## M1-M7 hardening checkpoint
+
+Status: local implementation hardening for the pre-alpha contract.
+
+- Added canonical `docs/MILESTONES.md` taxonomy for M1-M7.
+- Threaded `SafetyPolicy` into recipe and bridge execution, including recipe
+  allowlists, artifact roots, planned-tool blocking, and payload limits.
+- Added supported-tool schemas and structured bridge request/response envelopes.
+- Added render-preview resolution limits and inspect-scene output limits.
+- Added recipe contract metadata to registry summaries and capability output.
+- Hardened rollback with explicit supported strategies, bounded composite steps,
+  partial failure status, and panel-cut lineage checks.
+
 ## Known limitations
 
 - No full MCP server process yet.

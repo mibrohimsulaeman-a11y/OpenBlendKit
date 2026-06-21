@@ -25,7 +25,8 @@
 - [x] First native hard-surface demo recipe:
   `hard_surface.control_panel_tile.v1`.
 - [x] Headless Blender smoke scripts for the first demo and preview artifact.
-- [ ] Boolean cut/slice/inset.
+- [x] Controlled boolean panel cut/inset with non-applied modifier path.
+- [ ] Destructive boolean apply/slice workflows with mesh snapshot rollback.
 - [x] Bevel weighted-normal cleanup recipe with modifier rollback snapshot.
 - [ ] Panel line recipe.
 - [x] Vent pattern recipe.
@@ -52,6 +53,12 @@
 - [ ] Record selected operator/context/parameter sequences.
 - [ ] Export recipe candidates.
 - [ ] Replay recipe.
+
+## Canonical milestone taxonomy
+
+The canonical M1-M7 release-contract taxonomy is maintained in
+`docs/MILESTONES.md`. Phase labels in this document remain historical execution
+groups.
 
 ## M1 acceptance
 
@@ -80,7 +87,7 @@
 - [x] Record M4A-M7 release notes.
 - [x] Add validation matrix for tests, packaging, Blender smokes, and tool
   contracts.
-- [x] Keep full MCP server, viewport capture, target-object panel boolean, and
+- [x] Keep full MCP server, viewport capture, mesh-destructive `apply=True`, and
   public release claims deferred.
 
 ## M8C controlled panel cut

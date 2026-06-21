@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
+
+from openblendkit.core.safety import SafetyPolicy
 
 
 RecipeHandler = Callable[..., Any]
@@ -21,6 +23,10 @@ class Recipe:
     description: str
     handler: RecipeHandler
     tags: tuple[str, ...] = ()
+    input_schema: dict[str, Any] = field(default_factory=dict)
+    mutation_kind: str = "unspecified"
+    rollback_strategies: tuple[str, ...] = ()
+    requires_blender: bool = True
 
     def summary(self) -> dict[str, Any]:
         return {
@@ -28,6 +34,10 @@ class Recipe:
             "title": self.title,
             "description": self.description,
             "tags": list(self.tags),
+            "input_schema": self.input_schema,
+            "mutation_kind": self.mutation_kind,
+            "rollback_strategies": list(self.rollback_strategies),
+            "requires_blender": self.requires_blender,
         }
 
 
@@ -56,6 +66,14 @@ class RecipeRegistry:
     def list_summaries(self) -> list[dict[str, Any]]:
         return [self._recipes[recipe_id].summary() for recipe_id in self.list_ids()]
 
-    def apply(self, recipe_id: str, **kwargs: Any) -> Any:
+    def apply(
+        self,
+        recipe_id: str,
+        *,
+        policy: SafetyPolicy | None = None,
+        **kwargs: Any,
+    ) -> Any:
+        if policy is not None:
+            policy.assert_recipe_allowed(recipe_id)
         recipe = self.get(recipe_id)
         return recipe.handler(**kwargs)

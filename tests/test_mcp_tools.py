@@ -5,6 +5,7 @@ from openblendkit.mcp.tools import (
     CONTROLLED_TOOL_NAMES,
     PLANNED_TOOL_NAMES,
     SUPPORTED_TOOL_NAMES,
+    TOOL_SCHEMAS,
     apply_recipe,
     inspect_scene,
     job_result,
@@ -13,6 +14,8 @@ from openblendkit.mcp.tools import (
     render_preview,
     runtime_info,
     validate_scene,
+    tool_schema_contracts,
+    validate_tool_params,
 )
 from openblendkit.recipes.hard_surface import (
     CONTROL_PANEL_TILE_RECIPE_ID,
@@ -178,3 +181,21 @@ def test_mcp_apply_composed_recipe_returns_json_safe_manifest_dict():
         BOLT_PATTERN_RECIPE_ID,
         BEVEL_WEIGHTED_NORMAL_RECIPE_ID,
     ]
+
+
+
+def test_mcp_tool_schemas_match_supported_tools():
+    assert set(TOOL_SCHEMAS) == set(SUPPORTED_TOOL_NAMES)
+    contracts = tool_schema_contracts()
+    assert set(contracts) == set(SUPPORTED_TOOL_NAMES)
+    assert contracts["apply_recipe"]["required"] == ["recipe_id"]
+    assert contracts["apply_recipe"]["unknown_keys"] == "rejected"
+
+
+def test_mcp_tool_param_validation_rejects_unknown_params():
+    try:
+        validate_tool_params("render_preview", {"output_dir": "x", "extra": True})
+    except ValueError as exc:
+        assert "unknown params" in str(exc)
+    else:
+        raise AssertionError("unknown params should fail validation")
