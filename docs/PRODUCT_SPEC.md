@@ -84,7 +84,8 @@ full `LICENSE` text.
 
 - Full MCP transport/server, session token, and persistent job lifecycle remain
   deferred.
-- `capture_viewport` is planned, not supported.
+- `capture_viewport` is planned, not supported; headless OpenGL
+  capture currently lacks a usable context in background Blender.
 - `hard_surface.panel_cut.v1` supports a controlled target-object boolean
   modifier path with `apply=False`; generated panel/inset behavior remains
   available for composition recipes.

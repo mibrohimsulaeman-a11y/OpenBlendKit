@@ -52,6 +52,13 @@ Status: pre-alpha Founder R&D checkpoint.
 - Added composite rollback for restore-modifiers plus cutter-collection cleanup.
 - Kept `apply=True` rejected until mesh snapshot rollback exists.
 
+
+### M8A — Viewport capture constraints
+
+- Probed Blender background OpenGL capture and found no usable OpenGL context.
+- Kept `capture_viewport` planned instead of overclaiming support.
+- Documented future acceptance criteria in `docs/VIEWPORT_CAPTURE.md`.
+
 ## Known limitations
 
 - No full MCP server process yet.

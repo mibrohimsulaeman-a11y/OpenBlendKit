@@ -86,6 +86,6 @@ surface.
 ## Release checkpoint notes
 
 The supported list must stay synchronized with implemented Python callables and
-bridge dispatch cases. `capture_viewport` remains planned until a real
-implementation and Blender smoke test exist. `commit_operation` remains planned
+bridge dispatch cases. `capture_viewport` remains planned until a real implementation and
+Blender smoke test exist. See `docs/VIEWPORT_CAPTURE.md`. `commit_operation` remains planned
 because current rollback hints are not a full transaction model.

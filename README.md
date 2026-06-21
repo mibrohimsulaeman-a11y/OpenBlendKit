@@ -159,3 +159,5 @@ project metadata uses the SPDX expression `GPL-3.0-or-later`.
 
 `openblendkit.mcp.bridge.ControlledMCPBridge` adapts the supported in-process
 tool surface to JSON-safe request/response calls. MCP transport remains optional.
+
+Viewport capture remains planned; see `docs/VIEWPORT_CAPTURE.md`.

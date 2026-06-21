@@ -90,3 +90,10 @@
 - [x] Add composite rollback for modifier restore plus generated cutter cleanup.
 - [x] Keep `apply=True` deferred until mesh snapshot rollback exists.
 - [x] Add Blender smoke validation for target-object panel cut.
+
+## M8A viewport capture constraints
+
+- [x] Probe headless Blender OpenGL capture in local runtime.
+- [x] Keep `capture_viewport` planned because background mode has no OpenGL
+  context.
+- [x] Document support boundary and future acceptance criteria.
