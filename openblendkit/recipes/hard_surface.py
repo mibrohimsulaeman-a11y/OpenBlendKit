@@ -383,7 +383,9 @@ def register_hard_surface_recipes(registry: RecipeRegistry) -> None:
         Recipe(
             recipe_id=PANEL_CUT_RECIPE_ID,
             title="Hard Surface Panel Cut",
-            description="Generated native panel/inset primitive; does not mutate target mesh.",
+            description=(
+                "Generated panel/inset primitive or controlled target boolean modifier."
+            ),
             handler=panel_cut,
             tags=("hard_surface", "panel", "primitive"),
         )

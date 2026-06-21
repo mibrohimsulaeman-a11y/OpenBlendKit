@@ -59,6 +59,13 @@ Status: pre-alpha Founder R&D checkpoint.
 - Kept `capture_viewport` planned instead of overclaiming support.
 - Documented future acceptance criteria in `docs/VIEWPORT_CAPTURE.md`.
 
+
+### M8D — Evaluator readiness
+
+- Added getting-started, security-model, and release-checklist docs.
+- Added dry-run recipe, controlled bridge, render-preview, and panel-cut examples.
+- Kept docs explicit about pre-alpha status and unsupported raw execution paths.
+
 ## Known limitations
 
 - No full MCP server process yet.

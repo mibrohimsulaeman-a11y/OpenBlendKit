@@ -97,3 +97,11 @@
 - [x] Keep `capture_viewport` planned because background mode has no OpenGL
   context.
 - [x] Document support boundary and future acceptance criteria.
+
+## M8D evaluator readiness
+
+- [x] Add getting-started documentation.
+- [x] Add security model documentation.
+- [x] Add release checklist.
+- [x] Add runnable dry-run and bridge examples.
+- [x] Add Blender-only render preview and panel-cut examples.

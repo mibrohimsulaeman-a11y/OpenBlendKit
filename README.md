@@ -161,3 +161,10 @@ project metadata uses the SPDX expression `GPL-3.0-or-later`.
 tool surface to JSON-safe request/response calls. MCP transport remains optional.
 
 Viewport capture remains planned; see `docs/VIEWPORT_CAPTURE.md`.
+
+## Evaluator docs and examples
+
+- `docs/GETTING_STARTED.md` for local setup and first commands.
+- `docs/SECURITY_MODEL.md` for execution, artifact, and rollback boundaries.
+- `docs/RELEASE_CHECKLIST.md` for pre-release contract checks.
+- `examples/` for dry-run recipes, bridge dispatch, render preview, and panel cut.
