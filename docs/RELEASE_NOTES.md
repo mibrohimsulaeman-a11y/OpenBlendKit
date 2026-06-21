@@ -43,14 +43,23 @@ Status: pre-alpha Founder R&D checkpoint.
 - Kept full MCP transport, auth, session token, and persistent job lifecycle
   deferred.
 
+
+### M8C — Controlled panel cut
+
+- Added controlled target-object `hard_surface.panel_cut.v1` support.
+- Default runtime path adds a tracked boolean difference modifier and generated
+  cutter object instead of applying destructive mesh changes.
+- Added composite rollback for restore-modifiers plus cutter-collection cleanup.
+- Kept `apply=True` rejected until mesh snapshot rollback exists.
+
 ## Known limitations
 
 - No full MCP server process yet.
 - No public raw Python, raw shell, or arbitrary `bpy.ops` executor.
 - `capture_viewport` remains planned until a headless-smoke-testable viewport
   contract exists.
-- `hard_surface.panel_cut.v1` currently generates a panel/inset primitive; it is
-  not yet an arbitrary-target destructive boolean cut.
+- `hard_surface.panel_cut.v1` does not apply destructive mesh edits; it uses a
+  reversible modifier/cutter workflow for target objects.
 - `apply=True` mesh-destructive workflows are deferred until mesh snapshot
   rollback exists.
 - Blender CI matrix and public release tags are not formalized.

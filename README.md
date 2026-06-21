@@ -67,6 +67,7 @@ blender --background --factory-startup --python tests/blender_smoke/control_pane
 blender --background --factory-startup --python tests/blender_smoke/control_panel_tile_render_preview_smoke.py
 blender --background --factory-startup --python tests/blender_smoke/hard_surface_primitives_smoke.py
 blender --background --factory-startup --python tests/blender_smoke/tile_v2_smoke.py
+blender --background --factory-startup --python tests/blender_smoke/panel_cut_smoke.py
 ```
 
 Generate reproducible demo outputs:

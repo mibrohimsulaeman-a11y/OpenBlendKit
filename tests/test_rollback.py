@@ -3,7 +3,14 @@ from __future__ import annotations
 import pytest
 
 from openblendkit.core.manifest import OperationManifest
-from openblendkit.core.rollback import ROLLBACK_DELETE_COLLECTION_ID, rollback_manifest
+from openblendkit.core.mutation import RESTORE_MODIFIERS_STRATEGY
+from openblendkit.core.rollback import (
+    COMPOSITE_STRATEGY,
+    DELETE_COLLECTION_STRATEGY,
+    ROLLBACK_COMPOSITE_ID,
+    ROLLBACK_DELETE_COLLECTION_ID,
+    rollback_manifest,
+)
 
 
 def test_rollback_manifest_requires_hint():
@@ -15,7 +22,10 @@ def test_rollback_manifest_requires_hint():
 
 def test_rollback_manifest_rejects_unsupported_strategy():
     manifest = OperationManifest(operation="hard_surface.control_panel_tile.v1")
-    manifest.set_rollback_hint(strategy="restore_everything", collection="OpenBlendKit_ControlPanelTile")
+    manifest.set_rollback_hint(
+        strategy="restore_everything",
+        collection="OpenBlendKit_ControlPanelTile",
+    )
 
     with pytest.raises(ValueError, match="Unsupported rollback strategy"):
         rollback_manifest(manifest)
@@ -33,7 +43,10 @@ def test_rollback_manifest_records_inputs(monkeypatch):
         fake_delete_collection_with_objects,
     )
     source = OperationManifest(operation="hard_surface.control_panel_tile.v1")
-    source.set_rollback_hint(strategy="delete_collection", collection="OpenBlendKit_ControlPanelTile")
+    source.set_rollback_hint(
+        strategy="delete_collection",
+        collection="OpenBlendKit_ControlPanelTile",
+    )
 
     rollback = rollback_manifest(source)
 
@@ -50,11 +63,72 @@ def test_rollback_manifest_records_inputs(monkeypatch):
 
 
 def test_rollback_manifest_records_missing_collection_as_skipped(monkeypatch):
-    monkeypatch.setattr("openblendkit.core.rollback.delete_collection_with_objects", lambda name: False)
+    monkeypatch.setattr(
+        "openblendkit.core.rollback.delete_collection_with_objects",
+        lambda name: False,
+    )
     source = OperationManifest(operation="hard_surface.control_panel_tile.v1")
-    source.set_rollback_hint(strategy="delete_collection", collection="OpenBlendKit_ControlPanelTile")
+    source.set_rollback_hint(
+        strategy="delete_collection",
+        collection="OpenBlendKit_ControlPanelTile",
+    )
 
     rollback = rollback_manifest(source)
 
     assert rollback.status == "completed"
     assert any(event["type"] == "delete_collection_skipped" for event in rollback.events)
+
+
+
+def test_composite_rollback_runs_modifier_and_collection_steps(monkeypatch):
+    restored_snapshots: list[dict[str, list[dict[str, object]]]] = []
+    deleted_collections: list[str] = []
+
+    def fake_restore_modifier_snapshot(snapshot):
+        restored_snapshots.append(snapshot)
+        return sorted(snapshot)
+
+    def fake_delete_collection_with_objects(name: str) -> bool:
+        deleted_collections.append(name)
+        return True
+
+    monkeypatch.setattr(
+        "openblendkit.core.rollback.restore_modifier_snapshot",
+        fake_restore_modifier_snapshot,
+    )
+    monkeypatch.setattr(
+        "openblendkit.core.rollback.delete_collection_with_objects",
+        fake_delete_collection_with_objects,
+    )
+
+    source = OperationManifest(operation="hard_surface.panel_cut.v1")
+    snapshot = {"OBK_target": []}
+    source.set_rollback_hint(
+        strategy=COMPOSITE_STRATEGY,
+        steps=[
+            {
+                "strategy": RESTORE_MODIFIERS_STRATEGY,
+                "modifier_snapshot": snapshot,
+            },
+            {
+                "strategy": DELETE_COLLECTION_STRATEGY,
+                "collection": "OpenBlendKit_PanelCutCutter",
+            },
+        ],
+    )
+
+    rollback = rollback_manifest(source)
+
+    assert rollback.operation == ROLLBACK_COMPOSITE_ID
+    assert rollback.status == "completed"
+    assert rollback.inputs["step_count"] == 2
+    assert rollback.modified_objects == ["OBK_target"]
+    assert rollback.collections == ["OpenBlendKit_PanelCutCutter"]
+    assert restored_snapshots == [snapshot]
+    assert deleted_collections == ["OpenBlendKit_PanelCutCutter"]
+    step_events = [
+        event["type"]
+        for event in rollback.events
+        if event["type"].startswith("rollback_step")
+    ]
+    assert step_events == ["rollback_step_completed", "rollback_step_completed"]

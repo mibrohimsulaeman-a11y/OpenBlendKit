@@ -85,6 +85,8 @@ strategies are:
 
 - `delete_collection` for generated collections
 - `restore_modifiers` for controlled modifier-stack changes
+- `composite` for ordered rollback plans such as modifier restore plus
+  generated cutter cleanup
 
 OpenBlendKit does not yet provide full scene transactions or mesh snapshot
-rollback.
+rollback. Destructive mesh apply remains deferred.

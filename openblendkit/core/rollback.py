@@ -14,7 +14,9 @@ from openblendkit.core.mutation import (
 
 
 ROLLBACK_DELETE_COLLECTION_ID = "rollback.delete_collection.v1"
+ROLLBACK_COMPOSITE_ID = "rollback.composite.v1"
 DELETE_COLLECTION_STRATEGY = "delete_collection"
+COMPOSITE_STRATEGY = "composite"
 
 
 def _require_hint_value(hint: dict[str, Any], key: str) -> Any:
@@ -76,6 +78,46 @@ def _rollback_restore_modifiers(manifest: OperationManifest, *, strategy: str) -
     return rollback
 
 
+
+def _rollback_composite(manifest: OperationManifest, *, strategy: str) -> OperationManifest:
+    steps = _require_hint_value(manifest.rollback_hint, "steps")
+    if not isinstance(steps, list) or not steps:
+        raise ValueError("rollback_hint.steps must be a non-empty list.")
+
+    rollback = OperationManifest(
+        operation=ROLLBACK_COMPOSITE_ID,
+        inputs={
+            "source_job_id": manifest.job_id,
+            "strategy": strategy,
+            "step_count": len(steps),
+        },
+    )
+    rollback.set_rollback_hint(**_terminal_rollback_hint())
+    rollback.record_event("rollback_started", source_operation=manifest.operation)
+
+    for index, step in enumerate(steps, start=1):
+        if not isinstance(step, dict):
+            raise ValueError("rollback_hint.steps entries must be mappings.")
+        step_manifest = OperationManifest(
+            operation=manifest.operation,
+            job_id=manifest.job_id,
+        )
+        step_manifest.rollback_hint = step
+        child = rollback_manifest(step_manifest)
+        for collection_name in child.collections:
+            rollback.record_collection(collection_name)
+        for object_name in child.modified_objects:
+            rollback.record_modified_object(object_name)
+        rollback.record_event(
+            "rollback_step_completed",
+            index=index,
+            operation=child.operation,
+            status=child.status,
+        )
+
+    rollback.complete()
+    return rollback
+
 def rollback_manifest(manifest: OperationManifest) -> OperationManifest:
     """Rollback an operation manifest using its recorded rollback hint.
 
@@ -91,4 +133,6 @@ def rollback_manifest(manifest: OperationManifest) -> OperationManifest:
         return _rollback_delete_collection(manifest, strategy=strategy)
     if strategy == RESTORE_MODIFIERS_STRATEGY:
         return _rollback_restore_modifiers(manifest, strategy=strategy)
+    if strategy == COMPOSITE_STRATEGY:
+        return _rollback_composite(manifest, strategy=strategy)
     raise ValueError(f"Unsupported rollback strategy: {strategy}")

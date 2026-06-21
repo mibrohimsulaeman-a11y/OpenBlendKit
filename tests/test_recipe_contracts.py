@@ -140,3 +140,28 @@ def test_hard_surface_module_exports_remain_stable():
     assert hard_surface.BOLT_PATTERN_RECIPE_ID == BOLT_PATTERN_RECIPE_ID
     assert hard_surface.BEVEL_WEIGHTED_NORMAL_RECIPE_ID == BEVEL_WEIGHTED_NORMAL_RECIPE_ID
     assert hard_surface.CONTROL_PANEL_TILE_V2_RECIPE_ID == CONTROL_PANEL_TILE_V2_RECIPE_ID
+
+
+
+def test_panel_cut_target_dry_run_is_non_mutating_contract():
+    manifest = _registry().apply(
+        PANEL_CUT_RECIPE_ID,
+        target_object="OBK_contract_target",
+        dry_run=True,
+    )
+
+    assert manifest.status == "completed"
+    assert manifest.metadata["target"] == "OBK_contract_target"
+    assert manifest.metadata["target_mutated"] is False
+    assert manifest.metadata["rollback_supported"] is False
+    assert manifest.rollback_hint == {}
+
+
+def test_panel_cut_rejects_destructive_apply_until_mesh_snapshot_exists():
+    with pytest.raises(ValueError, match="apply=True"):
+        _registry().apply(
+            PANEL_CUT_RECIPE_ID,
+            target_object="OBK_contract_target",
+            apply=True,
+            dry_run=True,
+        )

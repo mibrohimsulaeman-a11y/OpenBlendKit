@@ -85,8 +85,9 @@ full `LICENSE` text.
 - Full MCP transport/server, session token, and persistent job lifecycle remain
   deferred.
 - `capture_viewport` is planned, not supported.
-- `hard_surface.panel_cut.v1` is a generated native panel/inset primitive, not a
-  target-object boolean cut yet.
+- `hard_surface.panel_cut.v1` supports a controlled target-object boolean
+  modifier path with `apply=False`; generated panel/inset behavior remains
+  available for composition recipes.
 - Mesh-apply workflows require future mesh snapshot rollback before they should
   be advertised as safe.
 - Blender version matrix, public release tags, and name/trademark clearance are

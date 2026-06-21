@@ -82,3 +82,11 @@
   contracts.
 - [x] Keep full MCP server, viewport capture, target-object panel boolean, and
   public release claims deferred.
+
+## M8C controlled panel cut
+
+- [x] Preserve generated panel/inset primitive behavior for composition recipes.
+- [x] Add target-object boolean modifier mode with tracked cutter collection.
+- [x] Add composite rollback for modifier restore plus generated cutter cleanup.
+- [x] Keep `apply=True` deferred until mesh snapshot rollback exists.
+- [x] Add Blender smoke validation for target-object panel cut.
